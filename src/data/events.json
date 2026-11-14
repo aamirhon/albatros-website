@@ -1261,5 +1261,21 @@
     "images": [
       "/images/events/e2026-9.jpg"
     ]
+  },
+  {
+    "id": "e2026-8",
+    "year": "2026",
+    "title": "Экспертный батл «Между тромбозом и кровотечением»",
+    "date": "Ноябрь 2026",
+    "description": "12 ноября в Ташкенте состоялся экспертный батл «Между тромбозом и кровотечением», организованный Werfen и Albatros Health Care.\nТри эксперта разобрали сложный мультидисциплинарный клинический случай, каждый со своей точки зрения, а участники в зале голосовали за наиболее убедительные решения. В центре дискуссии были риски венозной тромбоэмболии и кровотечений, болезнь Виллебранда, гормональная терапия и вопросы женского здоровья. В финале все три эксперта собрались за одним столом для общей дискуссии, а также были объявлены итоги голосования зала.\nБлагодарим экспертов за открытый профессиональный диалог, а участников — за активность и интерес!",
+    "titleUz": "«Tromboz va qon ketiş órtasida»: 3 ekspert bahsi",
+    "descriptionUz": "12-noyabr kuni Toşkentda Werfen va Albatros Health Care hamkorligida «Tromboz va qon ketiş órtasida» mavzusida ekspertlar batli bólib ótdi.\nUç ekspert murakkab multidisiplinar klinik holatni har biri óz yónalişi nuqtai nazaridan tahlil qildi, zaldagi iştirokçilar esa eng işonarli yeçimlar uçun ovoz berdi. Raundlar davomida venoz tromboemboliya va qon ketiş xavfi, fon Villebrand kasalligi, gormonal terapiya va ayollar salomatligi masalalari muhokama qilindi. Finalda barça ekspertlar bir stol atrofida umumiy muhokamaga yiǵildi va zal ovozlari natijasi e’lon qilindi.\nEkspertlarga oçiq professional muloqot uçun, faol iştirok etgan barça şifokorlarga esa qiziqiş va faollik uçun minnatdorçilik bildiramiz!",
+    "titleEn": "Expert Battle “Between Thrombosis and Bleeding”",
+    "descriptionEn": "On November 12, Werfen and Albatros Health Care held the expert battle “Between Thrombosis and Bleeding” in Tashkent.\nThree experts analyzed a complex multidisciplinary clinical case, each from the perspective of their own specialty, while the audience voted for the most convincing solutions. The discussion covered the risks of venous thromboembolism and bleeding, von Willebrand disease, hormonal therapy and women’s health. In the final round, all three experts came together at one table for a joint discussion, and the results of the audience vote were announced.\nWe thank the experts for an open professional dialogue and all participants for their engagement and interest!",
+    "type": "conference",
+    "images": [
+      "/images/events/e2026-10.jpg"
+    ],
+    "priority": -20
   }
 ]
