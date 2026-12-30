@@ -37,6 +37,7 @@ interface Dot {
   strand: number; hfx: number;
   colF: number[]; colH: number[]; colM: number[];
   vis: number; // 0..1, fades dots out on pages with a lower density
+  rank: number; // the dot is shown when rank < the current dot count
 }
 
 const NAVY = [12, 27, 58], BLUE = [46, 84, 156], BLUEL = [92, 127, 180],
@@ -55,10 +56,22 @@ const mix = (a: number[], b: number[], m: number) =>
 const ei = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 const rgba = (c: number[], a: number) =>
   `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
-// Picks `shown` of `total` dots, spread evenly through the list (and so over the
-// screen); every dot when shown >= total.
-const isShown = (i: number, shown: number, total: number) =>
-  shown >= total || Math.floor(((i + 1) * shown) / total) > Math.floor((i * shown) / total);
+// Order in which dots are shown: the first k of it are spread evenly over the
+// list (and so over the screen), and a smaller k is a subset of a bigger one, so
+// lowering the count never swaps one visible dot for another.
+const showOrder = (n: number) => {
+  const key = (i: number) => (i * 0.6180339887) % 1;
+  const rank = new Array<number>(n);
+  Array.from({ length: n }, (_, i) => i)
+    .sort((a, b) => key(a) - key(b))
+    .forEach((dot, r) => { rank[dot] = r; });
+  return rank;
+};
+// Scroll smoothing time constant: ~95% of the way after 3 of these (~200ms).
+const SCROLL_TAU = 0.065;
+const EDGE_FADE = 40; // px over which a scrolled dot fades at the wrap edges
+// A height change up to this share keeps the dots (phone address bar).
+const REBUILD_HEIGHT_CHANGE = 0.25;
 
 export default function ParticleBackground({
   density = 1.35,
@@ -107,6 +120,11 @@ export default function ParticleBackground({
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let W = window.innerWidth, H = window.innerHeight;
+    // H is the canvas height. The dots live in a field of height fieldH, wrap and
+    // bounce inside it, and count/scroll maths use baseH, the height at the last
+    // build: a phone's address bar changes H without moving anything.
+    let fieldH = H, baseH = H, boxH = 0;
+    let resized = false; // canvas was cleared by a resize and must be redrawn
     let ps: Dot[] = [];
     // adaptive quality: heuristic start, one-way downgrade on sustained slow frames
     let quality = 1, ftAcc = 0, ftN = 0;
@@ -120,7 +138,11 @@ export default function ParticleBackground({
     // and the loop renders only the ambient constellation. Reduced motion has
     // always taken the same shortcut.
     const playIntro = intro && !reduced;
-    let ph = playIntro ? 0 : TOTAL, hrot = 0, disp = 0, scrollY = 0;
+    let ph = playIntro ? 0 : TOTAL, hrot = 0, disp = 0;
+    // The scroll event only stores the target; each frame eases towards it.
+    // par is the parallax position in "pages", integrated so that a change of
+    // page height alters the speed from then on instead of moving the dots.
+    let scrollTarget = 0, scrollY = 0, par = 0;
     let lastPhase = -1, revealed = false, last = 0, raf = 0;
     let started = false, holdStart = -1;
     const mouse = { x: -9999, y: -9999 };
@@ -135,15 +157,18 @@ export default function ParticleBackground({
     const countFor = (d: number) => {
       // Scale the dot count with screen area below the desktop breakpoint so a phone
       // is not several times denser per pixel than a laptop. >=1024px is unchanged.
-      const areaScale = W >= 1024 ? 1 : Math.min(1, Math.max(0.4, (W * H) / (1440 * 900)));
+      const areaScale = W >= 1024 ? 1 : Math.min(1, Math.max(0.4, (W * baseH) / (1440 * 900)));
       return Math.max(40, Math.round(320 * d * quality * areaScale));
     };
 
     const build = () => {
+      fieldH = baseH = H;
+      boxH = cv.getBoundingClientRect().height;
       // Build enough dots for the site-wide density even on a lighter page, so
       // the extra ones can fade back in when the visitor leaves it.
       const n = countFor(Math.max(1.35, densityRef.current));
       const shown = countFor(densityRef.current);
+      const rank = showOrder(n);
       const cols = Math.ceil(n / 2);
       const idle = ph >= TOTAL;
       ps = [];
@@ -168,7 +193,7 @@ export default function ParticleBackground({
           r: 1.7 + Math.random() * 1.5, pulse: Math.random() * 6.3,
           strand, hfx: cols > 1 ? (i >> 1) / (cols - 1) : 0,
           colF, colH: strand ? RED : BLUE, colM: colF,
-          vis: isShown(i, shown, n) ? 1 : 0,
+          rank: rank[i], vis: rank[i] < shown ? 1 : 0,
         };
         if (markPts) {
           const mp = markPts;
@@ -217,7 +242,8 @@ export default function ParticleBackground({
       // clicks" bug). The pause is cleared the moment the new route commits (the
       // navKey effect), so it lasts exactly as long as the navigation, not a
       // fixed guess that is too short for heavy pages or slow devices.
-      if (now < navPauseUntilRef.current) { last = now; raf = requestAnimationFrame(step); return; }
+      if (now < navPauseUntilRef.current && !resized) { last = now; raf = requestAnimationFrame(step); return; }
+      resized = false;
       const rawDt = Math.min(0.05, (now - (last || now)) / 1000);
       const dt = rawDt * speed;
       last = now;
@@ -225,14 +251,12 @@ export default function ParticleBackground({
       if (ftN >= 90) {
         const avg = ftAcc / ftN;
         ftAcc = 0; ftN = 0;
-        // Keep measuring throughout, but defer any quality rebuild until the
-        // intro choreography has finished. build() resets every particle to
-        // scatter, so downgrading mid-intro (early frames are the slowest,
-        // exactly during the intro) snaps the whole field and breaks the logo.
+        // Keep measuring throughout, but defer any downgrade until the intro
+        // choreography has finished. The dots are not rebuilt (that would move
+        // every one of them, often mid-scroll): the surplus just fades out.
         if (ph >= TOTAL && avg > 0.024 && quality > 0.4) {
           quality = Math.max(0.4, quality * 0.75);
           sizeCanvas();
-          build();
         }
       }
       ph += dt;
@@ -242,7 +266,10 @@ export default function ParticleBackground({
       // The hold is capped at HOLD_CAP_MS: if the PNG is still not sampled by
       // then (a slow cold load), give up on the logo and skip to the ambient
       // field rather than stall the intro forever.
-      if (!markPts && ph > CUM[0]) {
+      // Only when an intro (or its reduced-motion stand-in) is pending: on other
+      // routes this used to reset every dot each frame and hide the links and the
+      // scroll motion for the first 2.5s, after which everything jumped.
+      if (!markPts && ph > CUM[0] && (playIntro || reduced)) {
         ph = CUM[0];
         if (holdStart < 0) holdStart = now;
         if (now - holdStart > HOLD_CAP_MS) skip(); // ph -> TOTAL; frame falls through to ambient
@@ -263,6 +290,22 @@ export default function ParticleBackground({
       const mw = (W >= 1024 ? Math.min(780, W * 0.6) : Math.min(600, W * 0.88)), mkL = W / 2 - mw / 2, mh = (mw * 1188) / 2720;
       if (phase >= 5 && !revealed) reveal(false);
 
+      const prevY = scrollY;
+      // Reduced motion follows the scroll directly, as before: no easing, no edge
+      // fade, and the plain page-length speed.
+      scrollY += (scrollTarget - scrollY) * (reduced ? 1 : 1 - Math.exp(-rawDt / SCROLL_TAU));
+      if (Math.abs(scrollTarget - scrollY) < 0.5) scrollY = scrollTarget;
+      if (scrollY > prevY) {
+        // Over the full page each dot travels 0.6-1.8 viewport heights; on pages
+        // shorter than three screens the divisor stops at two, so dots never
+        // outrun the finger.
+        const docH = document.documentElement.scrollHeight - H;
+        par += (scrollY - prevY) / Math.max(1, docH, reduced ? 1 : baseH * 2);
+      } else if (prevY > 0) {
+        par *= scrollY / prevY; // exactly 0 again at the top
+      }
+      disp = Math.min(1, Math.max(0, scrollY / (baseH * 1.4)));
+
       ctx.clearRect(0, 0, W, H);
       const pr = (i: number) => (t - (i ? CUM[i - 1] : 0)) / D[i];
       const parX = mouse.x > -999 ? (mouse.x - W / 2) / (W / 2) : 0;
@@ -273,10 +316,9 @@ export default function ParticleBackground({
       const draw: DrawDot[] = [];
 
       const shown = countFor(densityRef.current);
-      for (let i = 0; i < ps.length; i++) {
-        const p = ps[i];
+      for (const p of ps) {
         // Ease towards shown/hidden over ~0.4s; stays exactly 1 where nothing changes.
-        const target = isShown(i, shown, ps.length) ? 1 : 0;
+        const target = p.rank < shown ? 1 : 0;
         p.vis += Math.max(-rawDt * 2.5, Math.min(rawDt * 2.5, target - p.vis));
         p.pulse += dt * 1.2;
         let alpha: number, col: number[], rad: number, z = 0;
@@ -302,9 +344,12 @@ export default function ParticleBackground({
           p.x = p.px + (p.rx - p.px) * e; p.y = p.py + (p.ry - p.py) * e;
           col = mix(p.colM, p.colF, e); alpha = 0.85 - e * 0.4; rad = p.r;
         } else {
+          // Without the intro the field stands still (a small fixed offset from
+          // the grid); it drifts only after the logo has been printed.
+          if (!markPts) { p.x = p.rx; p.y = p.ry; }
           p.x += p.vx * dt * 60; p.y += p.vy * dt * 60;
           if (p.x < 0 || p.x > W) p.vx *= -1;
-          if (p.y < 0 || p.y > H) p.vy *= -1;
+          if (p.y < 0 || p.y > fieldH) p.vy *= -1;
           col = p.colF;
           alpha = (p.colF[0] > 150 ? 0.55 : 0.42) + 0.1 * Math.sin(p.pulse);
           rad = p.r * (0.85 + 0.25 * Math.sin(p.pulse));
@@ -324,19 +369,22 @@ export default function ParticleBackground({
           alpha *= 1 - disp * 0.5;
           rad *= 1 - disp * 0.45;
         }
-        // scroll-linked parallax stream, normalized to page length: over the FULL page
-        // each dot travels 0.6-1.8 viewport heights, so long pages animate end to end
-        if (phase === 6 && scrollY > 0) {
-          const docH = Math.max(1, document.documentElement.scrollHeight - H);
-          const sp = scrollY / docH;
-          oy = oy - sp * H * (0.6 + 1.2 * p.seed);
-          oy = ((oy % H) + H) % H;
-          ox += Math.sin(sp * 6.3 + p.seed * 12) * 26 * disp;
+        // scroll-linked parallax stream, normalized to page length (see par)
+        let edge = 1;
+        if (phase === 6 && par > 0) {
+          const base = oy, shift = par * fieldH * (0.6 + 1.2 * p.seed);
+          oy = (((base - shift) % fieldH) + fieldH) % fieldH;
+          ox += Math.sin(par * 6.3 + p.seed * 12) * 26 * disp;
+          // Fade towards the edges so the wrap to the other side is not seen. A
+          // dot that rests near an edge starts at full strength there.
+          const top = Math.min(EDGE_FADE, Math.max(base, shift));
+          const bottom = Math.min(EDGE_FADE, Math.max(1, fieldH - base + shift));
+          if (!reduced) edge = Math.max(0, Math.min(1, oy / top, (fieldH - oy) / bottom));
         }
         alpha = Math.min(1, alpha + boost * 0.4);
         rad = rad * dotSize * (1 + boost * 0.8);
         if (p.vis <= 0) continue;
-        draw.push({ ox, oy, col, alpha: alpha * p.vis, rad, z, boost, vis: p.vis });
+        draw.push({ ox, oy, col, alpha: alpha * p.vis * edge, rad, z, boost, vis: p.vis * edge });
 
         if (p.sat && phase >= 3 && phase <= 5) {
           for (const st of p.sat) {
@@ -389,7 +437,7 @@ export default function ParticleBackground({
               }
             }
           if (a.boost > 0 && phase === 6 && disp < 0.3) {
-            ctx.strokeStyle = rgba(RED, a.boost * 0.45 * linkIntensity);
+            ctx.strokeStyle = rgba(RED, a.boost * 0.45 * linkIntensity * a.vis);
             ctx.beginPath(); ctx.moveTo(a.ox, a.oy); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
           }
         }
@@ -421,12 +469,17 @@ export default function ParticleBackground({
       raf = requestAnimationFrame(step);
     };
 
-    const onMouse = (e: MouseEvent) => { mouse.x = e.clientX; mouse.y = e.clientY; };
+    // Cursor effects are for a cursor: a finger tap used to shift the whole field.
+    const onMouse = (e: PointerEvent) => {
+      if (e.pointerType === "touch") return;
+      mouse.x = e.clientX; mouse.y = e.clientY;
+    };
     const onScroll = () => {
-      disp = Math.min(1, Math.max(0, window.scrollY / (H * 1.4)));
-      scrollY = window.scrollY;
+      scrollTarget = Math.max(0, window.scrollY);
       if (ph < TOTAL && window.scrollY > 8) skip();
     };
+    // A visitor who is scrolling is not waiting for a navigation: draw again.
+    const resume = () => { navPauseUntilRef.current = 0; };
     // Skip the intro on a click, EXCEPT on interactive elements. A click on a
     // nav link, button or form control is a navigation/action, not an intent to
     // skip the intro. Firing the one-time reveal state update on that same click
@@ -440,6 +493,8 @@ export default function ParticleBackground({
       const t = e.target as Element | null;
       const interactive = t && typeof t.closest === "function" && t.closest(INTERACTIVE);
       if (interactive) {
+        // Form fields never navigate; pausing froze the survey after every answer.
+        if (t.closest("label,input,textarea,select,button[type='submit']")) return;
         // A click on a link/button/control may start a client navigation (or a
         // heavy re-render): pause the field so that work is not starved. The
         // navKey effect clears this the instant the new route commits; the cap
@@ -452,7 +507,27 @@ export default function ParticleBackground({
       // A click on empty background is an intent to skip the intro.
       skip();
     };
-    const onResize = () => { W = window.innerWidth; H = window.innerHeight; sizeCanvas(); build(); };
+    const onResize = () => {
+      const w = window.innerWidth, h = window.innerHeight;
+      if (w !== W || Math.abs(h - baseH) / baseH > REBUILD_HEIGHT_CHANGE) {
+        W = w; H = h; sizeCanvas(); build();
+        resized = true;
+        return;
+      }
+      if (h === H) return;
+      // Small height change: keep every dot where it is on screen. The canvas box
+      // (100vh) stays put on a phone while H changes, so coordinates are rescaled
+      // by exactly that ratio; where the box follows H the ratio is 1.
+      const box = cv.getBoundingClientRect().height;
+      const k = (boxH / H) / (box / h);
+      for (const p of ps) {
+        p.y *= k; p.ry *= k; p.py *= k; p.sy *= k; p.my *= k;
+        for (const st of p.sat ?? []) { st.y *= k; st.sy *= k; }
+      }
+      fieldH *= k; H = h; boxH = box;
+      sizeCanvas();
+      resized = true;
+    };
 
     sizeCanvas();
     build();
@@ -483,7 +558,9 @@ export default function ParticleBackground({
       img.src = markSrc;
     }
 
-    window.addEventListener("mousemove", onMouse);
+    window.addEventListener("pointermove", onMouse);
+    window.addEventListener("touchmove", resume, { passive: true });
+    window.addEventListener("wheel", resume, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("click", onClick);
     window.addEventListener("resize", onResize);
@@ -491,7 +568,9 @@ export default function ParticleBackground({
 
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("mousemove", onMouse);
+      window.removeEventListener("pointermove", onMouse);
+      window.removeEventListener("touchmove", resume);
+      window.removeEventListener("wheel", resume);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("click", onClick);
       window.removeEventListener("resize", onResize);
