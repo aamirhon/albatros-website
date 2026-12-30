@@ -1,0 +1,1138 @@
+{
+  "cities": [
+    {
+      "ru": "Ташкент",
+      "uz": "Toşkent"
+    },
+    {
+      "ru": "Самарканд",
+      "uz": "Samarqand"
+    },
+    {
+      "ru": "Наманган",
+      "uz": "Namangan"
+    },
+    {
+      "ru": "Другой город",
+      "uz": "Boşqa şahar"
+    }
+  ],
+  "roles": [
+    {
+      "id": "lab",
+      "ru": "Заведующий лабораторией",
+      "uz": "Laboratoriya mudiri",
+      "questions": [
+        {
+          "id": "З1",
+          "dept": "Инженеры",
+          "ru": "Прибор встал посреди рабочего дня. Когда наш инженер обычно начинает помогать?",
+          "uz": "Iş kuni órtasida asbob tóxtab qoldi. Muhandisimiz odatda qaçon yordam bera boşlaydi?",
+          "answers": [
+            {
+              "ru": "В течение часа",
+              "uz": "Bir soat içida",
+              "points": 100
+            },
+            {
+              "ru": "В тот же день",
+              "uz": "Óşa kuni",
+              "points": 70
+            },
+            {
+              "ru": "На следующий день",
+              "uz": "Ertasi kuni",
+              "points": 30
+            },
+            {
+              "ru": "Через 2 дня или позже",
+              "uz": "2 kun yoki undan keyin",
+              "points": 0
+            },
+            {
+              "ru": "Приборы не ломались",
+              "uz": "Asboblar buzilmagan",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "З2",
+          "dept": "Инженеры",
+          "ru": "Сколько дней за полгода лаборатория не могла делать анализы из-за поломки нашего прибора?",
+          "uz": "Yarim yil davomida asbobimiz buzilgani sababli laboratoriya neça kun tahlil qila olmadi?",
+          "answers": [
+            {
+              "ru": "Ни одного",
+              "uz": "Bir kun ham",
+              "points": 100
+            },
+            {
+              "ru": "1–2 дня",
+              "uz": "1–2 kun",
+              "points": 70
+            },
+            {
+              "ru": "3–7 дней",
+              "uz": "3–7 kun",
+              "points": 30
+            },
+            {
+              "ru": "Больше недели",
+              "uz": "Bir haftadan kóp",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "З3",
+          "dept": "Инженеры",
+          "ru": "Возвращается ли та же поломка после ремонта?",
+          "uz": "Ta’mirlangandan keyin óşa nosozlik qaytadimi?",
+          "answers": [
+            {
+              "ru": "Нет, чинят с первого раза",
+              "uz": "Yóq, birinçi urinişda tuzatişadi",
+              "points": 100
+            },
+            {
+              "ru": "Было один раз",
+              "uz": "Bir marta bólgan",
+              "points": 70
+            },
+            {
+              "ru": "Было несколько раз",
+              "uz": "Bir neça marta bólgan",
+              "points": 30
+            },
+            {
+              "ru": "Возвращается постоянно",
+              "uz": "Doim qaytadi",
+              "points": 0
+            },
+            {
+              "ru": "Ремонта не было",
+              "uz": "Ta’mirlaş bólmagan",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "З4",
+          "dept": "Инженеры",
+          "ru": "Приходилось ли переделывать анализы пациентам из-за неисправности нашего прибора?",
+          "uz": "Asbobimiz nosozligi sababli bemorlarning tahlillarini qayta qilişga tóǵri kelganmi?",
+          "answers": [
+            {
+              "ru": "Нет",
+              "uz": "Yóq",
+              "points": 100
+            },
+            {
+              "ru": "1–2 раза за полгода",
+              "uz": "Yarim yilda 1–2 marta",
+              "points": 70
+            },
+            {
+              "ru": "Почти каждый месяц",
+              "uz": "Deyarli har oy",
+              "points": 30
+            },
+            {
+              "ru": "Почти каждую неделю",
+              "uz": "Deyarli har hafta",
+              "points": 0
+            },
+            {
+              "ru": "Не знаю",
+              "uz": "Bilmayman",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "З5",
+          "dept": "Запчасти",
+          "ru": "Сколько вы ждали запчасть в последний раз?",
+          "uz": "Oxirgi marta ehtiyot qismni qança kutdingiz?",
+          "answers": [
+            {
+              "ru": "Инженер привёз её сразу",
+              "uz": "Muhandis uni darhol olib keldi",
+              "points": 100
+            },
+            {
+              "ru": "До 3 дней",
+              "uz": "3 kungaça",
+              "points": 70
+            },
+            {
+              "ru": "До 2 недель",
+              "uz": "2 haftagaça",
+              "points": 30
+            },
+            {
+              "ru": "Больше 2 недель",
+              "uz": "2 haftadan kóp",
+              "points": 0
+            },
+            {
+              "ru": "Запчасть не требовалась",
+              "uz": "Ehtiyot qism kerak bólmagan",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "З6",
+          "dept": "Апликейшн",
+          "ru": "Появился сложный вопрос по работе на приборе. Что происходит, когда вы обращаетесь к нашему специалисту?",
+          "uz": "Asbobda işlaş bóyiça murakkab savol paydo bóldi. Mutaxassisimizga murojaat qilganingizda nima bóladi?",
+          "answers": [
+            {
+              "ru": "Быстро решаем вместе",
+              "uz": "Birgalikda tez hal qilamiz",
+              "points": 100
+            },
+            {
+              "ru": "Помогает, но не сразу",
+              "uz": "Yordam beradi, lekin darhol emas",
+              "points": 70
+            },
+            {
+              "ru": "Даёт только общие советы",
+              "uz": "Faqat umumiy maslahat beradi",
+              "points": 30
+            },
+            {
+              "ru": "Разбираемся сами",
+              "uz": "Ózimiz hal qilamiz",
+              "points": 0
+            },
+            {
+              "ru": "Не обращались",
+              "uz": "Murojaat qilmaganmiz",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "З7",
+          "dept": "Апликейшн",
+          "ru": "Основной лаборант, работающий на нашем приборе, ушёл в отпуск. Справятся ли остальные?",
+          "uz": "Asbobimizda işlaydigan asosiy laborant ta’tilga çiqdi. Qolganlar uddalay oladimi?",
+          "answers": [
+            {
+              "ru": "Да, обучены все",
+              "uz": "Ha, hammasi óqitilgan",
+              "points": 100
+            },
+            {
+              "ru": "Справятся с основным",
+              "uz": "Asosiy işlarni uddalaşadi",
+              "points": 70
+            },
+            {
+              "ru": "Уверенно работает только один человек",
+              "uz": "Faqat bir kişi işonç bilan işlaydi",
+              "points": 30
+            },
+            {
+              "ru": "Нет, обучения не хватило",
+              "uz": "Yóq, óqitiş yetarli bólmagan",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "З8",
+          "dept": null,
+          "ru": "Что сильнее всего мешает вашей лаборатории сегодня?",
+          "uz": "Bugun laboratoriyangizga eng kóp nima xalaqit beradi?",
+          "answers": [
+            {
+              "ru": "Поломки и простой",
+              "uz": "Buzilişlar va tóxtab qoliş",
+              "points": null
+            },
+            {
+              "ru": "Ожидание запчастей",
+              "uz": "Ehtiyot qismlarni kutiş",
+              "points": null
+            },
+            {
+              "ru": "Задержка поставок",
+              "uz": "Yetkazib berişdagi keçikişlar",
+              "points": null
+            },
+            {
+              "ru": "Трудно получить ответ",
+              "uz": "Javob oliş qiyin",
+              "points": null
+            },
+            {
+              "ru": "Мало обучения",
+              "uz": "Óqitiş kam",
+              "points": null
+            },
+            {
+              "ru": "Ничего серьёзного",
+              "uz": "Jiddiy muammo yóq",
+              "points": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orders",
+      "ru": "Аптекарь или заказчик реагентов",
+      "uz": "Dorixonaçi yoki reagentlarga buyurtma beruvçi",
+      "questions": [
+        {
+          "id": "А1",
+          "dept": "Приём заявок",
+          "ru": "Как с вами разговаривают, когда вы звоните или пишете в отдел приёма заявок?",
+          "uz": "Buyurtmalarni qabul qiliş bólimiga qónǵiroq qilganingizda yoki yozganingizda siz bilan qanday gaplaşişadi?",
+          "answers": [
+            {
+              "ru": "Всегда вежливо",
+              "uz": "Doim xuşmuomala",
+              "points": 100
+            },
+            {
+              "ru": "Обычно вежливо, но сухо",
+              "uz": "Odatda xuşmuomala, lekin quruq",
+              "points": 70
+            },
+            {
+              "ru": "Иногда грубо",
+              "uz": "Ba’zan qópol",
+              "points": 30
+            },
+            {
+              "ru": "Часто грубо",
+              "uz": "Kóp hollarda qópol",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "А2",
+          "dept": "Приём заявок",
+          "ru": "Вы задали вопрос по заказу. Какой ответ вы обычно получаете?",
+          "uz": "Buyurtma bóyiça savol berdingiz. Odatda qanday javob olasiz?",
+          "answers": [
+            {
+              "ru": "Полный с первого раза",
+              "uz": "Birinçi martadayoq tóliq",
+              "points": 100
+            },
+            {
+              "ru": "Полный, но приходится переспрашивать",
+              "uz": "Tóliq, lekin qayta sóraşga tóǵri keladi",
+              "points": 70
+            },
+            {
+              "ru": "Только на часть вопроса",
+              "uz": "Savolning faqat bir qismiga",
+              "points": 30
+            },
+            {
+              "ru": "Ответа так и нет",
+              "uz": "Javob umuman yóq",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "А3",
+          "dept": "Приём заявок",
+          "ru": "Вы спрашиваете, есть ли нужный реагент в наличии. Что вам отвечают?",
+          "uz": "Kerakli reagent bor-yóqligini sóraysiz. Sizga nima deb javob berişadi?",
+          "answers": [
+            {
+              "ru": "Сразу говорят точно",
+              "uz": "Darhol aniq aytişadi",
+              "points": 100
+            },
+            {
+              "ru": "Проверяют и перезванивают",
+              "uz": "Tekşirib, qayta qónǵiroq qilişadi",
+              "points": 70
+            },
+            {
+              "ru": "Говорят, что есть, а потом оказывается, что нет",
+              "uz": "Bor deyişadi, keyin yóqligi ma’lum bóladi",
+              "points": 30
+            },
+            {
+              "ru": "Не знают",
+              "uz": "Bilişmaydi",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "А4",
+          "dept": "Приём заявок",
+          "ru": "Нужного реагента нет на складе. Когда вы об этом узнаёте?",
+          "uz": "Kerakli reagent omborda yóq. Buni qaçon bilasiz?",
+          "answers": [
+            {
+              "ru": "Сразу, и нам предлагают решение",
+              "uz": "Darhol, va bizga yeçim taklif qilişadi",
+              "points": 100
+            },
+            {
+              "ru": "Сразу, но решение ищем сами",
+              "uz": "Darhol, lekin yeçimni ózimiz izlaymiz",
+              "points": 70
+            },
+            {
+              "ru": "Когда сами звоним узнать",
+              "uz": "Ózimiz qónǵiroq qilib sóraganda",
+              "points": 30
+            },
+            {
+              "ru": "Когда заказ приехал без него",
+              "uz": "Buyurtma usiz kelganda",
+              "points": 0
+            },
+            {
+              "ru": "Такого не было",
+              "uz": "Bunday bólmagan",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "А5",
+          "dept": "Доставка",
+          "ru": "Приходилось ли останавливать анализы, потому что наши реагенты не приехали вовремя?",
+          "uz": "Reagentlarimiz óz vaqtida kelmagani uçun tahlillarni tóxtatişga tóǵri kelganmi?",
+          "answers": [
+            {
+              "ru": "Нет, ни разу",
+              "uz": "Yóq, bir marta ham",
+              "points": 100
+            },
+            {
+              "ru": "Нет, но были на грани",
+              "uz": "Yóq, lekin bunga yaqin qolgan",
+              "points": 70
+            },
+            {
+              "ru": "Да, один раз",
+              "uz": "Ha, bir marta",
+              "points": 30
+            },
+            {
+              "ru": "Да, несколько раз",
+              "uz": "Ha, bir neça marta",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "А6",
+          "dept": "Доставка",
+          "ru": "Хватает ли вам срока годности, с которым мы привозим реагенты?",
+          "uz": "Reagentlarni qanday yaroqlilik muddati bilan olib kelişimiz sizga yetadimi?",
+          "answers": [
+            {
+              "ru": "Всегда с запасом",
+              "uz": "Doim zaxira bilan",
+              "points": 100
+            },
+            {
+              "ru": "Хватает, но спешим",
+              "uz": "Yetadi, lekin şoşilamiz",
+              "points": 70
+            },
+            {
+              "ru": "Иногда списываем",
+              "uz": "Ba’zan hisobdan çiqaramiz",
+              "points": 30
+            },
+            {
+              "ru": "Списываем регулярно",
+              "uz": "Muntazam hisobdan çiqaramiz",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "А7",
+          "dept": "Доставка",
+          "ru": "В каком виде приезжают реагенты, которым нужен холод?",
+          "uz": "Sovuqda saqlanişi kerak bólgan reagentlar qanday holatda keladi?",
+          "answers": [
+            {
+              "ru": "Холодными, с записью температуры",
+              "uz": "Sovuq, harorat yozuvi bilan",
+              "points": 100
+            },
+            {
+              "ru": "Холодными, но без записи",
+              "uz": "Sovuq, lekin yozuvsiz",
+              "points": 70
+            },
+            {
+              "ru": "Иногда тёплыми",
+              "uz": "Ba’zan iliq",
+              "points": 30
+            },
+            {
+              "ru": "Часто тёплыми",
+              "uz": "Kóp hollarda iliq",
+              "points": 0
+            },
+            {
+              "ru": "Такие не заказываем",
+              "uz": "Bunday reagentlarga buyurtma bermaymiz",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "А8",
+          "dept": "Доставка",
+          "ru": "Приехало не то или не всё. Как быстро мы это исправили?",
+          "uz": "Notóǵri yoki tóliq bólmagan buyurtma keldi. Biz buni qança tez tuzatdik?",
+          "answers": [
+            {
+              "ru": "В тот же день",
+              "uz": "Óşa kuni",
+              "points": 100
+            },
+            {
+              "ru": "За 1–2 дня",
+              "uz": "1–2 kunda",
+              "points": 70
+            },
+            {
+              "ru": "За неделю",
+              "uz": "Bir haftada",
+              "points": 30
+            },
+            {
+              "ru": "Пришлось долго добиваться",
+              "uz": "Uzoq talab qilişga tóǵri keldi",
+              "points": 0
+            },
+            {
+              "ru": "Такого не было",
+              "uz": "Bunday bólmagan",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "А9",
+          "dept": "Продажи реагентов",
+          "ru": "Кто первым замечает, что реагенты у вас заканчиваются?",
+          "uz": "Reagentlaringiz tugab borayotganini birinçi kim payqaydi?",
+          "answers": [
+            {
+              "ru": "Менеджер Альбатрос",
+              "uz": "Albatros menejeri",
+              "points": 100
+            },
+            {
+              "ru": "Мы, и менеджер сразу помогает",
+              "uz": "Biz, va menejer darhol yordam beradi",
+              "points": 70
+            },
+            {
+              "ru": "Мы, и всё оформляем сами",
+              "uz": "Biz, va hammasini ózimiz rasmiylaştiramiz",
+              "points": 30
+            },
+            {
+              "ru": "Замечаем, когда уже закончились",
+              "uz": "Tugab bólganda payqaymiz",
+              "points": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "accountant",
+      "ru": "Бухгалтер",
+      "uz": "Buxgalter",
+      "questions": [
+        {
+          "id": "Б1",
+          "dept": "Бухгалтерия",
+          "ru": "Приходилось ли задерживать оплату, потому что не было наших документов?",
+          "uz": "Hujjatlarimiz bólmagani uçun tólovni keçiktirişga tóǵri kelganmi?",
+          "answers": [
+            {
+              "ru": "Нет",
+              "uz": "Yóq",
+              "points": 100
+            },
+            {
+              "ru": "Один раз",
+              "uz": "Bir marta",
+              "points": 70
+            },
+            {
+              "ru": "Несколько раз",
+              "uz": "Bir neça marta",
+              "points": 30
+            },
+            {
+              "ru": "Почти каждый месяц",
+              "uz": "Deyarli har oy",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "Б2",
+          "dept": "Бухгалтерия",
+          "ru": "Сколько раз за полгода вы возвращали нам документы из-за ошибок?",
+          "uz": "Yarim yilda xatolar sababli hujjatlarimizni neça marta qaytardingiz?",
+          "answers": [
+            {
+              "ru": "Ни разу",
+              "uz": "Bir marta ham",
+              "points": 100
+            },
+            {
+              "ru": "1–2 раза",
+              "uz": "1–2 marta",
+              "points": 70
+            },
+            {
+              "ru": "3–5 раз",
+              "uz": "3–5 marta",
+              "points": 30
+            },
+            {
+              "ru": "Больше 5 раз",
+              "uz": "5 martadan kóp",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "Б3",
+          "dept": "Бухгалтерия",
+          "ru": "В счёте-фактуре ошибка, а отчёт сдавать скоро. Когда мы её исправляем?",
+          "uz": "Hisob-fakturada xato bor, hisobotni esa tez topşiriş kerak. Biz uni qaçon tuzatamiz?",
+          "answers": [
+            {
+              "ru": "В тот же день",
+              "uz": "Óşa kuni",
+              "points": 100
+            },
+            {
+              "ru": "На следующий день",
+              "uz": "Ertasi kuni",
+              "points": 70
+            },
+            {
+              "ru": "Через несколько дней",
+              "uz": "Bir neça kundan keyin",
+              "points": 30
+            },
+            {
+              "ru": "Не успеваем к отчёту",
+              "uz": "Hisobotgaça ulgurmaymiz",
+              "points": 0
+            },
+            {
+              "ru": "Ошибок не было",
+              "uz": "Xatolar bólmagan",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "Б4",
+          "dept": "Бухгалтерия",
+          "ru": "Сходится ли акт сверки с вашими данными?",
+          "uz": "Solişturma dalolatnomasi sizning ma’lumotlaringiz bilan mos keladimi?",
+          "answers": [
+            {
+              "ru": "Сходится сразу",
+              "uz": "Darhol mos keladi",
+              "points": 100
+            },
+            {
+              "ru": "Бывают мелкие расхождения",
+              "uz": "Kiçik farqlar bóladi",
+              "points": 70
+            },
+            {
+              "ru": "Каждый раз ищем разницу",
+              "uz": "Har safar farqni izlaymiz",
+              "points": 30
+            },
+            {
+              "ru": "Не можем свести",
+              "uz": "Moslay olmaymiz",
+              "points": 0
+            },
+            {
+              "ru": "Не сверяли",
+              "uz": "Solişturmaganmiz",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "Б5",
+          "dept": "Бухгалтерия",
+          "ru": "Как быстро вы получаете ответ от нашей бухгалтерии?",
+          "uz": "Buxgalteriyamizdan javobni qança tez olasiz?",
+          "answers": [
+            {
+              "ru": "В течение часа",
+              "uz": "Bir soat içida",
+              "points": 100
+            },
+            {
+              "ru": "В тот же день",
+              "uz": "Óşa kuni",
+              "points": 70
+            },
+            {
+              "ru": "За 1–2 дня",
+              "uz": "1–2 kunda",
+              "points": 30
+            },
+            {
+              "ru": "Только через менеджера",
+              "uz": "Faqat menejer orqali",
+              "points": 0
+            },
+            {
+              "ru": "Не обращались",
+              "uz": "Murojaat qilmaganmiz",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "Б6",
+          "dept": null,
+          "ru": "Какой наш документ чаще всего приходится ждать?",
+          "uz": "Qaysi hujjatimizni kóproq kutişga tóǵri keladi?",
+          "answers": [
+            {
+              "ru": "Договор",
+              "uz": "Şartnoma",
+              "points": null
+            },
+            {
+              "ru": "Счёт на оплату",
+              "uz": "Tólov uçun hisob",
+              "points": null
+            },
+            {
+              "ru": "Счёт-фактуру",
+              "uz": "Hisob-faktura",
+              "points": null
+            },
+            {
+              "ru": "Накладную",
+              "uz": "Yuk xati",
+              "points": null
+            },
+            {
+              "ru": "Акт сверки",
+              "uz": "Solişturma dalolatnomasi",
+              "points": null
+            },
+            {
+              "ru": "Никакой",
+              "uz": "Heç qaysi",
+              "points": null
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "ru": "Руководитель клиники",
+      "uz": "Klinika rahbari",
+      "questions": [
+        {
+          "id": "Р1",
+          "dept": "Альбатрос в целом",
+          "ru": "Теряла ли клиника пациентов или деньги из-за простоя нашего оборудования?",
+          "uz": "Uskunamiz tóxtab qolgani sababli klinika bemorlar yoki pul yóqotganmi?",
+          "answers": [
+            {
+              "ru": "Нет",
+              "uz": "Yóq",
+              "points": 100
+            },
+            {
+              "ru": "Да, незначительно",
+              "uz": "Ha, sezilarsiz",
+              "points": 70
+            },
+            {
+              "ru": "Да, ощутимо",
+              "uz": "Ha, sezilarli",
+              "points": 30
+            },
+            {
+              "ru": "Да, серьёзно",
+              "uz": "Ha, jiddiy",
+              "points": 0
+            },
+            {
+              "ru": "Не знаю",
+              "uz": "Bilmayman",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "Р2",
+          "dept": "Альбатрос в целом",
+          "ru": "Случилась серьёзная проблема. Знаете ли вы, кому в Альбатрос позвонить?",
+          "uz": "Jiddiy muammo yuz berdi. Albatrosda kimga qónǵiroq qilişni bilasizmi?",
+          "answers": [
+            {
+              "ru": "Да, и он решает вопрос",
+              "uz": "Ha, va u masalani hal qiladi",
+              "points": 100
+            },
+            {
+              "ru": "Да, но решение приходится ждать",
+              "uz": "Ha, lekin yeçimni kutişga tóǵri keladi",
+              "points": 70
+            },
+            {
+              "ru": "Звоню разным людям",
+              "uz": "Turli odamlarga qónǵiroq qilaman",
+              "points": 30
+            },
+            {
+              "ru": "Не знаю, кому звонить",
+              "uz": "Kimga qónǵiroq qilişni bilmayman",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "Р3",
+          "dept": "Альбатрос в целом",
+          "ru": "Бывало ли, что мы обещали одно, а вы получили другое?",
+          "uz": "Biz bir narsani va’da qilib, siz boşqasini olgan holatlar bólganmi?",
+          "answers": [
+            {
+              "ru": "Никогда",
+              "uz": "Heç qaçon",
+              "points": 100
+            },
+            {
+              "ru": "Один раз",
+              "uz": "Bir marta",
+              "points": 70
+            },
+            {
+              "ru": "Несколько раз",
+              "uz": "Bir neça marta",
+              "points": 30
+            },
+            {
+              "ru": "Часто",
+              "uz": "Tez-tez",
+              "points": 0
+            }
+          ]
+        },
+        {
+          "id": "Р4",
+          "dept": "Продажи оборудования",
+          "ru": "Окупается ли наше оборудование так, как вы рассчитывали при покупке?",
+          "uz": "Uskunamiz siz sotib olişda hisoblaganingizdek ózini oqlayaptimi?",
+          "answers": [
+            {
+              "ru": "Да, или даже лучше",
+              "uz": "Ha, yoki undan ham yaxşi",
+              "points": 100
+            },
+            {
+              "ru": "Чуть медленнее",
+              "uz": "Biroz sekinroq",
+              "points": 70
+            },
+            {
+              "ru": "Намного медленнее",
+              "uz": "Ança sekinroq",
+              "points": 30
+            },
+            {
+              "ru": "Не окупается",
+              "uz": "Ózini oqlamayapti",
+              "points": 0
+            },
+            {
+              "ru": "Не покупали или рано судить",
+              "uz": "Sotib olmaganmiz yoki baholaşga erta",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "Р5",
+          "dept": "Продажи оборудования",
+          "ru": "Когда на новом приборе сделали первый анализ пациенту?",
+          "uz": "Yangi asbobda bemorga birinçi tahlil qaçon qilindi?",
+          "answers": [
+            {
+              "ru": "В обещанный срок",
+              "uz": "Va’da qilingan muddatda",
+              "points": 100
+            },
+            {
+              "ru": "Позже на 1–2 недели",
+              "uz": "1–2 haftaga keçikib",
+              "points": 70
+            },
+            {
+              "ru": "Позже на месяц",
+              "uz": "Bir oyga keçikib",
+              "points": 30
+            },
+            {
+              "ru": "Ещё позже",
+              "uz": "Undan ham keyin",
+              "points": 0
+            },
+            {
+              "ru": "Не покупали",
+              "uz": "Sotib olmaganmiz",
+              "points": null
+            }
+          ]
+        },
+        {
+          "id": "Р6",
+          "dept": null,
+          "ru": "Из-за чего вы могли бы уйти к другому поставщику?",
+          "uz": "Nima sababdan boşqa yetkazib beruvçiga ótişingiz mumkin?",
+          "answers": [
+            {
+              "ru": "Цена",
+              "uz": "Narx",
+              "points": null
+            },
+            {
+              "ru": "Простои и долгий ремонт",
+              "uz": "Tóxtab qoliş va uzoq ta’mirlaş",
+              "points": null
+            },
+            {
+              "ru": "Перебои с реагентами",
+              "uz": "Reagentlar bilan uzilişlar",
+              "points": null
+            },
+            {
+              "ru": "Трудно решать вопросы",
+              "uz": "Masalalarni hal qiliş qiyin",
+              "points": null
+            },
+            {
+              "ru": "Более современное оборудование",
+              "uz": "Zamonaviyroq uskuna",
+              "points": null
+            },
+            {
+              "ru": "Уходить не думаем",
+              "uz": "Ketişni óylamayapmiz",
+              "points": null
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "ordersQuestion": {
+    "id": "orders",
+    "ru": "Вы сами заказываете реагенты?",
+    "uz": "Reagentlarni ózingiz buyurtma qilasizmi?",
+    "answers": [
+      {
+        "ru": "Да",
+        "uz": "Ha"
+      },
+      {
+        "ru": "Нет, это делает другой сотрудник",
+        "uz": "Yóq, buni boşqa xodim qiladi"
+      }
+    ]
+  },
+  "labOrderQuestionIds": [
+    "А1",
+    "А2",
+    "А3",
+    "А5",
+    "А6",
+    "А8"
+  ],
+  "common": [
+    {
+      "id": "О1",
+      "dept": "Маркетинг",
+      "ru": "От кого вы первым узнаёте о новых тестах и приборах?",
+      "uz": "Yangi testlar va asboblar haqida birinçi kimdan eşitasiz?",
+      "answers": [
+        {
+          "ru": "От Альбатрос",
+          "uz": "Albatrosdan",
+          "points": 100
+        },
+        {
+          "ru": "От Альбатрос и от других одновременно",
+          "uz": "Albatrosdan va boşqalardan bir vaqtda",
+          "points": 70
+        },
+        {
+          "ru": "Чаще от других поставщиков",
+          "uz": "Kópinça boşqa yetkazib beruvçilardan",
+          "points": 30
+        },
+        {
+          "ru": "Ищем сами",
+          "uz": "Ózimiz izlaymiz",
+          "points": 0
+        },
+        {
+          "ru": "Нам это не нужно",
+          "uz": "Bu bizga kerak emas",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "О2",
+      "dept": null,
+      "ru": "Если бы вы выбирали поставщика сегодня, выбрали бы Альбатрос снова?",
+      "uz": "Bugun yetkazib beruvçi tanlaganingizda, yana Albatrosni tanlarmidingiz?",
+      "answers": [
+        {
+          "ru": "Да, без сомнений",
+          "uz": "Ha, şubhasiz",
+          "points": null
+        },
+        {
+          "ru": "Скорее да",
+          "uz": "Ehtimol, ha",
+          "points": null
+        },
+        {
+          "ru": "Сначала сравнили бы с другими",
+          "uz": "Avval boşqalar bilan solişturardik",
+          "points": null
+        },
+        {
+          "ru": "Нет",
+          "uz": "Yóq",
+          "points": null
+        }
+      ]
+    },
+    {
+      "id": "О3",
+      "dept": null,
+      "ru": "Чего вам будет не хватать, если Альбатрос завтра уйдёт с рынка?",
+      "uz": "Agar Albatros ertaga bozordan ketsa, sizga nima yetişmaydi?",
+      "answers": [
+        {
+          "ru": "Быстрого сервиса",
+          "uz": "Tezkor servis",
+          "points": null
+        },
+        {
+          "ru": "Знающих специалистов",
+          "uz": "Bilimli mutaxassislar",
+          "points": null
+        },
+        {
+          "ru": "Большого выбора приборов и реагентов",
+          "uz": "Asbob va reagentlarning keng tanlovi",
+          "points": null
+        },
+        {
+          "ru": "Цен и условий оплаты",
+          "uz": "Narxlar va tólov şartlari",
+          "points": null
+        },
+        {
+          "ru": "Людей, с которыми легко работать",
+          "uz": "Birga işlaş oson bólgan odamlar",
+          "points": null
+        },
+        {
+          "ru": "Ничего, найдём замену",
+          "uz": "Heç narsa, órnini topamiz",
+          "points": null
+        }
+      ]
+    }
+  ],
+  "departments": [
+    "Инженеры",
+    "Запчасти",
+    "Апликейшн",
+    "Приём заявок",
+    "Доставка",
+    "Продажи реагентов",
+    "Бухгалтерия",
+    "Альбатрос в целом",
+    "Продажи оборудования",
+    "Маркетинг"
+  ],
+  "o2Positive": [
+    "Да, без сомнений",
+    "Скорее да"
+  ],
+  "ui": {
+    "ru": {
+      "h1": "Оцените работу Альбатрос",
+      "intro": "Это займёт 3 минуты. Вспомните последние полгода. Имя можно не указывать.",
+      "about": "О вас",
+      "cityQ": "В каком городе ваша клиника?",
+      "roleQ": "Кто вы?",
+      "orderSec": "Заказ реагентов",
+      "common": "Об Альбатрос",
+      "opt": "По желанию",
+      "optSmall": "(по желанию)",
+      "improve": "Какую одну проблему нам решить для вас первой?",
+      "contact": "Клиника, имя и телефон",
+      "send": "Отправить ответы",
+      "legal": "Анкета анонимная, если вы сами не оставили контакты.",
+      "thanks": "Спасибо!",
+      "got": "Ваши ответы получены."
+    },
+    "uz": {
+      "h1": "Albatros işini baholang",
+      "intro": "Bu 3 daqiqa vaqt oladi. Oxirgi yarim yilni eslang. Ismingizni yozmasangiz ham bóladi.",
+      "about": "Siz haqingizda",
+      "cityQ": "Klinikangiz qaysi şaharda?",
+      "roleQ": "Siz kimsiz?",
+      "orderSec": "Reagentlarga buyurtma",
+      "common": "Albatros haqida",
+      "opt": "Ixtiyoriy",
+      "optSmall": "(ixtiyoriy)",
+      "improve": "Qaysi bitta muammoingizni birinçi bólib hal qilişimiz kerak?",
+      "contact": "Klinika, ism va telefon",
+      "send": "Javoblarni yuboriş",
+      "legal": "Agar óz aloqa ma’lumotlaringizni qoldirmasangiz, anketa anonim.",
+      "thanks": "Rahmat!",
+      "got": "Javoblaringiz qabul qilindi."
+    }
+  }
+}
