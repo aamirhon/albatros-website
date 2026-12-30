@@ -120,7 +120,7 @@ function summarize(survey, list) {
   const questions = questionList(survey).map((q) => {
     const given = list.map((r) => r.qa.find((a) => a.id === q.id)).filter(Boolean);
     return {
-      id: q.id === survey.ordersQuestion.id ? "→" : q.id,
+      id: q.id === survey.ordersQuestion.id ? "" : q.id,
       text: q.ru,
       answered: given.length,
       answers: q.answers.map((o) => {

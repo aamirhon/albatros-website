@@ -4,6 +4,7 @@ const { requireAuth } = require("../auth");
 const { logAuth } = require("../loginGuard");
 const store = require("../anketaStore");
 const stats = require("../anketaStats");
+const { createReport } = require("../anketaReport");
 
 // Customer survey results: read-only over the answers the site collects, plus
 // hiding individual answers (test entries).
@@ -49,6 +50,25 @@ router.get(
   "/responses",
   handle((req, res, filters) => {
     res.json({ items: stats.loadSelection(filters).list });
+  })
+);
+
+// GET /api/anketa/report.pdf?from&to&city
+router.get(
+  "/report.pdf",
+  handle((req, res, filters) => {
+    const { survey, list } = stats.loadSelection({ ...filters, role: "" });
+    // The whole document is drawn before any header is sent, so a failure
+    // still answers with an error instead of a broken file.
+    const doc = createReport({
+      summary: stats.summarize(survey, list),
+      from: filters.from,
+      to: filters.to,
+      cityName: filters.city === null ? "" : survey.cities[filters.city]?.ru || "—",
+    });
+    res.type("application/pdf");
+    res.set("Content-Disposition", `attachment; filename="anketa-itogi-${stats.tashkentDate(Date.now())}.pdf"`);
+    doc.pipe(res);
   })
 );
 

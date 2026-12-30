@@ -90,6 +90,7 @@ const query = (filters) => {
 };
 export const anketaApi = {
   summary: (filters) => request(`/anketa/summary${query(filters)}`),
+  reportUrl: (filters) => `/api/anketa/report.pdf${query(filters)}`,
   responses: (filters) => request(`/anketa/responses${query(filters)}`),
   remove: (id) => request(`/anketa/responses/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };

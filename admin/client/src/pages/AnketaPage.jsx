@@ -170,6 +170,9 @@ export default function AnketaPage() {
         <button type="button" className="btn-ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
           Сбросить
         </button>
+        <a className="btn-primary ml-auto" href={anketaApi.reportUrl(filters)} download>
+          Скачать PDF
+        </a>
       </div>
 
       {error && <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}
@@ -236,7 +239,8 @@ export default function AnketaPage() {
               {data.questions.map((q, n) => (
                 <div key={n} className="card p-4">
                   <div className="text-sm font-semibold text-ink">
-                    {q.id}. {q.text}
+                    {q.id && `${q.id}. `}
+                    {q.text}
                   </div>
                   <div className="mb-2 text-xs text-soft">ответили: {q.answered}</div>
                   {q.answers.map((a) => (
