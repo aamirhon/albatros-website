@@ -195,6 +195,7 @@ export default function AnketaPage() {
               <div className="mt-1 text-xs text-soft">
                 {data.byRole.filter((r) => r.count).map((r) => `${r.name}: ${r.count}`).join(" · ")}
               </div>
+              {data.total > 0 && <div className="mt-1 text-xs text-soft">Клиент с несколькими ролями считается в каждой.</div>}
             </div>
             <div className="card p-4" data-testid="card-overall">
               <div className="label">Общая оценка</div>
@@ -250,7 +251,10 @@ export default function AnketaPage() {
                     {q.id && `${q.id}. `}
                     {q.text}
                   </div>
-                  <div className="mb-2 text-xs text-soft">ответили: {q.answered}</div>
+                  <div className="mb-2 text-xs text-soft">
+                    ответили: {q.answered}
+                    {q.multi && " · можно было выбрать несколько"}
+                  </div>
                   {q.answers.map((a) => (
                     <div key={a.text} className="mb-1.5">
                       <div className="flex justify-between gap-3 text-xs">

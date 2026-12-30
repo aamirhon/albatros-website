@@ -33,6 +33,9 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     window.location.href = getPathname({ href: pathname, locale: next }) + search;
   };
 
+  // The survey asks for its language on its first screen and keeps it.
+  if (pathname === "/anketa") return null;
+
   return (
     <div className={cn("inline-flex items-center rounded-lg border border-bg-border bg-bg-card p-0.5 text-xs font-semibold", className)}>
       {routing.locales.map((l) => (

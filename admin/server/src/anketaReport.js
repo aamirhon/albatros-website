@@ -144,6 +144,8 @@ function createReport({ summary, from, to, cityName }) {
       [{ title: "По ролям", width: 200 }, { title: "Анкет", width: 60 }],
       summary.byRole.map((r) => [r.name, String(r.count)])
     );
+    doc.y += 3;
+    write("Клиент с несколькими ролями считается в каждой.", { size: 8, color: SOFT });
 
     section("Общая оценка", 40);
     const { overall, again } = summary;
@@ -195,7 +197,7 @@ function createReport({ summary, from, to, cityName }) {
       for (const a of q.answers) height += doc.heightOfString(a.text, { width: answerWidth }) + 2;
       newPageIfNeeded(height);
       write(title, { size: 9.5, bold: true, gap: 1 });
-      write(`ответили: ${q.answered}`, { size: 8, color: SOFT, gap: 1 });
+      write(`ответили: ${q.answered}${q.multi ? " · можно было выбрать несколько" : ""}`, { size: 8, color: SOFT, gap: 1 });
       for (const a of q.answers) {
         const top = doc.y;
         doc.font("regular").fontSize(8.5).fillColor(INK).text(a.text, left + 8, top, { width: answerWidth - 8 });

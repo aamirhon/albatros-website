@@ -2,8 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { Check } from "lucide-react";
+import { getPathname } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
-import { anketa, findRole, questionsFor, sectionsFor, type AnketaLang } from "@/lib/anketa";
+import {
+  anketa,
+  findRole,
+  isAnswered,
+  questionsFor,
+  sectionsFor,
+  sortRoles,
+  toggleOption,
+  toggleRole,
+  type AnketaAnswer,
+  type AnketaAnswers,
+  type AnketaLang,
+  type AnketaQuestion,
+} from "@/lib/anketa";
 
 declare global {
   interface Window {
@@ -13,18 +27,19 @@ declare global {
 }
 
 const YM_ID = Number(process.env.NEXT_PUBLIC_YM_ID || "110885927");
-const STORAGE_KEY = "albatros-anketa-v1";
+const STORAGE_KEY = "albatros-anketa-v2";
 
 type State = {
+  picked?: AnketaLang; // chosen on the first screen
   city?: number;
-  role?: string;
-  answers: Record<string, number>;
+  roles: string[];
+  answers: AnketaAnswers;
   improve: string;
   contact: string;
   sent: boolean;
 };
 
-const EMPTY: State = { answers: {}, improve: "", contact: "", sent: false };
+const EMPTY: State = { roles: [], answers: {}, improve: "", contact: "", sent: false };
 
 // Texts that need a number or are not part of anketa.json.
 const TEXT = {
@@ -36,6 +51,7 @@ const TEXT = {
       const few = [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100);
       return `Ответьте, пожалуйста, ещё на ${n} ${one ? "вопрос" : few ? "вопроса" : "вопросов"}.`;
     },
+    several: "Можно выбрать несколько",
     sending: "Отправляем…",
     failed: "Не удалось отправить. Проверьте интернет и попробуйте ещё раз.",
   },
@@ -43,6 +59,7 @@ const TEXT = {
     brand: "Albatros",
     count: (done: number, total: number) => `${total} ta savoldan ${done} tasiga javob berildi`,
     missing: (n: number) => `Iltimos, yana ${n} ta savolga javob bering.`,
+    several: "Bir neçtasini tanlaş mumkin",
     sending: "Yuborilmoqda…",
     failed: "Yuborib bólmadi. Internetni tekşirib, qayta urinib kóring.",
   },
@@ -63,23 +80,36 @@ function Question({
   onPick,
   missing,
   columns,
+  several,
 }: {
   id: string;
   title: string;
   options: string[];
-  value: number | undefined;
+  value: AnketaAnswer | undefined;
   onPick: (i: number) => void;
   missing: boolean;
   columns?: 2;
+  several?: string; // hint text; its presence makes the question multi-choice
 }) {
   return (
     <div id={`q-${id}`} data-missing={missing || undefined} className={cn(card, missing ? "border-brand-red ring-[3px] ring-[#FDECEC]" : "border-bg-border")}>
-      <p id={`t-${id}`} className="mb-3 text-[18px] font-semibold leading-snug text-text-primary">
+      <p id={`t-${id}`} className={cn("text-[18px] font-semibold leading-snug text-text-primary", several ? "mb-1" : "mb-3")}>
         {title}
       </p>
-      <div role="radiogroup" aria-labelledby={`t-${id}`} aria-invalid={missing} className={cn("grid gap-2", columns === 2 && "grid-cols-2")}>
+      {several && (
+        <p id={`h-${id}`} className="mb-3 text-[15px] text-text-muted">
+          {several}
+        </p>
+      )}
+      <div
+        role={several ? "group" : "radiogroup"}
+        aria-labelledby={`t-${id}`}
+        aria-describedby={several ? `h-${id}` : undefined}
+        aria-invalid={missing}
+        className={cn("grid gap-2", columns === 2 && "grid-cols-2")}
+      >
         {options.map((option, i) => {
-          const on = value === i;
+          const on = Array.isArray(value) ? value.includes(i) : value === i;
           return (
             <label
               key={i}
@@ -89,7 +119,7 @@ function Question({
                 on ? "border-brand-red bg-[#FDECEC] font-semibold" : "border-bg-border bg-white",
               )}
             >
-              <input type="radio" name={id} value={i} checked={on} onChange={() => onPick(i)} className="sr-only" />
+              <input type={several ? "checkbox" : "radio"} name={id} value={i} checked={on} onChange={() => onPick(i)} className="sr-only" />
               <span
                 aria-hidden="true"
                 className={cn(
@@ -113,8 +143,9 @@ function restore(): State {
     const raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
     if (!raw || typeof raw !== "object") return EMPTY;
     return {
+      picked: raw.picked === "ru" || raw.picked === "uz" ? raw.picked : undefined,
       city: Number.isInteger(raw.city) ? raw.city : undefined,
-      role: findRole(raw.role) ? raw.role : undefined,
+      roles: Array.isArray(raw.roles) ? sortRoles(raw.roles) : [],
       answers: raw.answers && typeof raw.answers === "object" ? raw.answers : {},
       improve: typeof raw.improve === "string" ? raw.improve : "",
       contact: typeof raw.contact === "string" ? raw.contact : "",
@@ -153,22 +184,37 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
     if (state.sent) window.scrollTo({ top: 0, behavior: "instant" });
   }, [state.sent]);
 
-  const { city, role, answers } = state;
-  const sections = role ? sectionsFor(role, answers.orders) : [];
-  const questions = role ? questionsFor(role, answers.orders) : [];
+  const { city, roles, answers } = state;
+  const hasRole = roles.length > 0;
+  const sections = sectionsFor(roles, answers.orders);
+  const questions = questionsFor(roles, answers.orders);
   const required = ["city", "role", ...questions.map((q) => q.id)];
   const answered = (id: string) =>
-    id === "city" ? city !== undefined : id === "role" ? role !== undefined : answers[id] !== undefined;
+    id === "city" ? city !== undefined : id === "role" ? hasRole : isAnswered(answers[id]);
   const done = required.filter(answered).length;
   const stillMissing = asked.filter((id) => required.includes(id) && !answered(id));
-  const progress = role ? (done / required.length) * 100 : 0;
+  const progress = hasRole ? (done / required.length) * 100 : 0;
 
   const pickCity = (i: number) => setState((s) => ({ ...s, city: i }));
-  const pickRole = (i: number) => {
-    const next = anketa.roles[i].id;
-    setState((s) => (s.role === next ? s : { ...s, role: next, answers: {} }));
-  };
-  const pick = (id: string, i: number) => setState((s) => ({ ...s, answers: { ...s.answers, [id]: i } }));
+  const pickRole = (i: number) => setState((s) => ({ ...s, ...toggleRole(s.roles, anketa.roles[i].id, s.answers) }));
+  const pick = (q: AnketaQuestion, i: number) =>
+    setState((s) => ({ ...s, answers: { ...s.answers, [q.id]: q.multi ? toggleOption(q, s.answers[q.id], i) : i } }));
+
+  function chooseLanguage(picked: AnketaLang) {
+    // From storage, not from this page's state: the visitor may have come back
+    // here with the browser's Back button after answering in the other language.
+    const next = { ...restore(), picked };
+    if (picked === lang) {
+      setState(next);
+      return;
+    }
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {}
+    // As the header switcher does; the other language's header and footer come with the page.
+    document.cookie = `NEXT_LOCALE=${picked}; path=/; max-age=31536000; SameSite=Lax`;
+    window.location.replace(getPathname({ href: "/anketa", locale: picked }) + window.location.search);
+  }
 
   async function submit() {
     if (sending) return;
@@ -190,7 +236,7 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
         body: JSON.stringify({
           lang,
           city,
-          role,
+          roles,
           // only the questions this respondent actually sees
           answers: Object.fromEntries(questions.map((q) => [q.id, answers[q.id]])),
           improve: state.improve,
@@ -203,7 +249,7 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
       setState({ ...EMPTY, sent: true });
       try {
         window.gtag?.("event", "anketa_submit", {
-          role: findRole(role)?.ru,
+          role: roles.map((id) => findRole(id)?.ru).join(", "),
           city: anketa.cities[city!]?.ru,
           page_locale: lang,
         });
@@ -217,6 +263,9 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
     }
   }
 
+  // Nothing until sessionStorage is read: which screen to show depends on it.
+  if (!restored) return <div className="min-h-[calc(100dvh/0.9)]" />;
+
   if (state.sent) {
     // Exactly one screen high (viewport units are not compensated for the html
     // zoom), so the text is centred on the screen and the footer is below it.
@@ -229,6 +278,39 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
   }
 
   const [before, after] = ui.h1.split(text.brand);
+  const title = (
+    <>
+      {before}
+      <span className="grad-text inline-block">{text.brand}</span>
+      {after}
+    </>
+  );
+  const titleStyle = "font-display text-[clamp(31px,8.9vw,49px)] font-extrabold leading-[1.12] text-text-primary";
+
+  // The first screen, also when this address is not in the chosen language.
+  if (state.picked !== lang) {
+    return (
+      <div className="flex min-h-[calc(100dvh/0.9)] flex-col items-center justify-center px-4 pt-16 text-center md:pt-20">
+        <h1 className={cn(titleStyle, "max-w-[712px]")}>{title}</h1>
+        <p className="mt-5 text-[18px] text-text-secondary">
+          <span lang="ru">Выберите язык</span> / <span lang="uz">Tilni tanlang</span>
+        </p>
+        <div className="mt-6 flex w-full max-w-[360px] flex-col gap-3">
+          {(["ru", "uz"] as const).map((l) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              onClick={() => chooseLanguage(l)}
+              className="min-h-[64px] rounded-xl bg-gradient-to-br from-[#B5141B] to-[#ED1C24] text-[20px] font-semibold text-white"
+            >
+              {l === "ru" ? "Русский" : "Ózbekça"}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="pb-12 pt-[calc(4rem+28px)] md:pt-[calc(5rem+28px)]">
@@ -238,14 +320,10 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
       </div>
 
       <div className="mx-auto w-full max-w-[712px] px-4">
-        <h1 className="mb-4 font-display text-[clamp(31px,8.9vw,49px)] font-extrabold leading-[1.12] text-text-primary">
-          {before}
-          <span className="grad-text inline-block">{text.brand}</span>
-          {after}
-        </h1>
+        <h1 className={cn(titleStyle, "mb-4")}>{title}</h1>
         <p className="max-w-[34em] text-[18px] leading-normal text-text-secondary">{ui.intro}</p>
         <p aria-live="polite" className="mt-5 min-h-[20px] font-display text-[13.5px] font-bold uppercase tracking-wide text-brand-blue">
-          {role ? text.count(done, required.length) : ""}
+          {hasRole ? text.count(done, required.length) : ""}
         </p>
 
         <form
@@ -269,7 +347,8 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
             id="role"
             title={ui.roleQ}
             options={anketa.roles.map((r) => r[lang])}
-            value={role === undefined ? undefined : anketa.roles.findIndex((r) => r.id === role)}
+            value={anketa.roles.flatMap((r, i) => (roles.includes(r.id) ? [i] : []))}
+            several={text.several}
             onPick={pickRole}
             missing={stillMissing.includes("role")}
           />
@@ -277,7 +356,7 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
           {sections.map((section) => (
             <div key={section.key} className="contents">
               <h2 className={heading}>
-                {section.key === "role" ? findRole(role)![lang] : section.key === "orders" ? ui.orderSec : ui.common}
+                {section.kind === "role" ? section.role![lang] : section.kind === "orders" ? ui.orderSec : ui.common}
               </h2>
               {section.questions.map((q) => (
                 <Question
@@ -286,14 +365,15 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
                   title={q[lang]}
                   options={q.answers.map((a) => a[lang])}
                   value={answers[q.id]}
-                  onPick={(i) => pick(q.id, i)}
+                  several={q.multi ? text.several : undefined}
+                  onPick={(i) => pick(q, i)}
                   missing={stillMissing.includes(q.id)}
                 />
               ))}
             </div>
           ))}
 
-          {role && (
+          {hasRole && (
             <>
               <h2 className={heading}>{ui.opt}</h2>
               <div className={cn(card, "border-bg-border")}>

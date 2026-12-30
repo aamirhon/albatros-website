@@ -1047,6 +1047,7 @@
     {
       "id": "О3",
       "dept": null,
+      "multi": true,
       "ru": "Чего вам будет не хватать, если Альбатрос завтра уйдёт с рынка?",
       "uz": "Agar Albatros ertaga bozordan ketsa, sizga nima yetişmaydi?",
       "answers": [
@@ -1078,7 +1079,8 @@
         {
           "ru": "Ничего, найдём замену",
           "uz": "Heç narsa, órnini topamiz",
-          "points": null
+          "points": null,
+          "exclusive": true
         }
       ]
     }

@@ -168,6 +168,63 @@ test("per-question counts and percentages", () => {
   assert.deepStrictEqual(row.answers.slice(0, 3).map((a) => [a.count, a.pct]), [[2, 67], [0, 0], [1, 33]]);
 });
 
+// ── several roles, several answers ──
+// The helper above writes the old rows («role» as a string, «О3» as a number), so
+// every test before this one also checks that old answers are still read.
+const newClient = (roles, answers, o3, extra = {}) => {
+  const c = client(undefined, answers, extra);
+  delete c.role;
+  c.roles = roles;
+  if (o3) c.answers["О3"] = o3;
+  return c;
+};
+
+test("old rows: «role» as a string and «О3» as a number", () => {
+  const old = client("lab", { "О3": "Знающих специалистов" });
+  const [item] = stats.select(survey, [old], new Set());
+  assert.deepStrictEqual(item.roles, ["lab"]);
+  assert.strictEqual(item.roleName, "Заведующий лабораторией");
+  assert.strictEqual(item.qa.find((a) => a.id === "О3").answer, "Знающих специалистов");
+  const row = summary([old]).questions.find((q) => q.id === "О3");
+  assert.deepStrictEqual([row.answered, row.answers[1].count, row.answers[1].pct], [1, 1, 100]);
+});
+
+test("several roles: names joined, every question counted once", () => {
+  // lab head + pharmacist: «Приём заявок» is the mean of this one client's
+  // answers to the pharmacist's questions, each taken once.
+  const both = newClient(["lab", "orders"], { "З2": "Ни одного", "А1": "Иногда грубо", "А2": "Полный, но приходится переспрашивать", "А3": "Проверяют и перезванивают", "А4": "Такого не было" });
+  const [item] = stats.select(survey, [both], new Set());
+  assert.strictEqual(item.roleName, "Заведующий лабораторией, Аптекарь или заказчик реагентов");
+  assert.strictEqual(item.qa.filter((a) => a.id === "А1").length, 1);
+  const s = summary([both]);
+  assert.strictEqual(orders(s).score, 57);
+  assert.strictEqual(orders(s).n, 1);
+  assert.strictEqual(s.total, 1);
+});
+
+test("by role: a client counts in each of their roles; the role filter finds them by any", () => {
+  const clients = [newClient(["lab", "orders"], {}), newClient(["head"], {}), client("orders", {})];
+  const s = summary(clients);
+  assert.strictEqual(s.total, 3);
+  assert.deepStrictEqual(s.byRole.map((r) => r.count), [1, 2, 0, 1]);
+  assert.strictEqual(summary(clients, { role: "orders" }).total, 2);
+  assert.strictEqual(summary(clients, { role: "lab" }).total, 1);
+  assert.strictEqual(summary(clients, { role: "accountant" }).total, 0);
+});
+
+test("О3: clients per option and % of those who answered О3, sum may pass 100", () => {
+  const clients = [newClient(["head"], {}, [0, 1]), newClient(["head"], {}, [1, 3]), newClient(["head"], {}, [5]), client("head", { "О3": "Быстрого сервиса" }), newClient(["head"], {})];
+  const s = summary(clients);
+  const row = s.questions.find((q) => q.id === "О3");
+  assert.strictEqual(row.multi, true);
+  assert.strictEqual(row.answered, 4);
+  assert.deepStrictEqual(row.answers.map((a) => a.count), [2, 2, 0, 1, 0, 1]);
+  assert.deepStrictEqual(row.answers.map((a) => a.pct), [50, 50, 0, 25, 0, 25]);
+  assert.ok(!s.questions.find((q) => q.id === "О2").multi);
+  const [item] = stats.select(survey, [clients[0]], new Set());
+  assert.strictEqual(item.qa.find((a) => a.id === "О3").answer, "Быстрого сервиса; Знающих специалистов");
+});
+
 // ── storage ──
 test("broken lines are skipped and unknown values do not crash", (t) => {
   const warn = t.mock.method(console, "warn", () => {});

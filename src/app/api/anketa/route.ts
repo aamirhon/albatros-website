@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
-import { anketa, findRole, questionsFor } from "@/lib/anketa";
+import { anketa, cleanAnswers, cleanRoles } from "@/lib/anketa";
 import { appendAnswer } from "@/lib/anketaStore";
 
 export const runtime = "nodejs";
@@ -47,23 +47,16 @@ export async function POST(request: Request) {
   // Honeypot: people never see this field. Pretend it worked, save nothing.
   if (typeof body.website === "string" && body.website !== "") return NextResponse.json({ ok: true });
 
-  const { lang, city, role, answers, improve = "", contact = "" } = body;
+  const { lang, city, roles, answers, improve = "", contact = "" } = body;
   if (lang !== "ru" && lang !== "uz") return fail("bad_lang", 400);
   if (!isIndex(city, anketa.cities.length)) return fail("bad_city", 400);
-  if (!findRole(role)) return fail("bad_role", 400);
+  const chosenRoles = cleanRoles(roles);
+  if (!chosenRoles) return fail("bad_role", 400);
   if (!answers || typeof answers !== "object" || Array.isArray(answers)) return fail("bad_answers", 400);
   if (typeof improve !== "string" || typeof contact !== "string") return fail("bad_text", 400);
 
-  // Exactly the questions this role and branch are shown, each with a real option.
-  const given = answers as Record<string, unknown>;
-  const questions = questionsFor(role as string, given.orders as number | undefined);
-  if (Object.keys(given).length !== questions.length) return fail("bad_answers", 400);
-  const clean: Record<string, number> = {};
-  for (const q of questions) {
-    const value = Object.prototype.hasOwnProperty.call(given, q.id) ? given[q.id] : undefined;
-    if (!isIndex(value, q.answers.length)) return fail("bad_answers", 400);
-    clean[q.id] = value;
-  }
+  const clean = cleanAnswers(chosenRoles, answers as Record<string, unknown>);
+  if (!clean) return fail("bad_answers", 400);
 
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0].trim();
   if (overLimit(forwarded || request.headers.get("x-real-ip") || "unknown")) return fail("too_many", 429);
@@ -73,7 +66,7 @@ export async function POST(request: Request) {
     ts: new Date().toISOString(),
     lang,
     city,
-    role,
+    roles: chosenRoles,
     answers: clean,
     improve: improve.trim().slice(0, 1000),
     contact: contact.trim().slice(0, 300),

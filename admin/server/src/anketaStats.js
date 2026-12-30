@@ -47,20 +47,25 @@ function questionList(survey) {
   return [...lab.questions, survey.ordersQuestion, ...others.flatMap((r) => r.questions), ...survey.common];
 }
 
+// Older rows hold one role as a string and one index per question.
+const rolesOf = (response) => [].concat(response.roles ?? response.role ?? []);
+
 function enrich(survey, response) {
-  const role = survey.roles.find((r) => r.id === response.role);
+  const roles = rolesOf(response);
+  const roleNames = roles.map((id) => survey.roles.find((r) => r.id === id)?.ru || String(id));
   const byDept = {};
   const qa = [];
   const bad = [];
   for (const q of questionList(survey)) {
-    const index = response.answers[q.id];
-    const option = Number.isInteger(index) ? q.answers[index] : undefined;
-    if (!option) continue;
+    const options = [].concat(response.answers[q.id] ?? []).map((i) => (Number.isInteger(i) ? q.answers[i] : undefined)).filter(Boolean);
+    if (!options.length) continue;
+    const [option] = options; // only unscored questions take several answers
+    const answers = options.map((o) => o.ru);
     const points = q.dept ? option.points ?? null : null;
     if (q.dept && points !== null) (byDept[q.dept] = byDept[q.dept] || []).push(points);
     const isBad = points === 0 || (q.id === "О2" && option.ru === "Нет");
     if (isBad) bad.push(`${q.id}: ${option.ru}`);
-    qa.push({ id: q.id, question: q.ru, answer: option.ru, dept: q.dept || null, points, bad: isBad });
+    qa.push({ id: q.id, question: q.ru, answer: answers.join("; "), answers, dept: q.dept || null, points, bad: isBad });
   }
   const deptScores = Object.fromEntries(Object.entries(byDept).map(([dept, list]) => [dept, mean(list)]));
   return {
@@ -70,8 +75,8 @@ function enrich(survey, response) {
     lang: response.lang,
     city: response.city,
     cityName: survey.cities[response.city]?.ru || "—",
-    role: response.role,
-    roleName: role ? role.ru : String(response.role),
+    roles,
+    roleName: roleNames.join(", ") || "—",
     contact: response.contact || "",
     improve: response.improve || "",
     deptScores,
@@ -90,7 +95,7 @@ function select(survey, responses, deleted, { from, to, city, role } = {}) {
         (!from || r.date >= from) &&
         (!to || r.date <= to) &&
         (city === undefined || city === null || r.city === city) &&
-        (!role || r.role === role)
+        (!role || r.roles.includes(role))
     )
     .sort((a, b) => b.ts.localeCompare(a.ts));
 }
@@ -124,9 +129,11 @@ function summarize(survey, list) {
     return {
       id: q.id === survey.ordersQuestion.id ? "" : q.id,
       text: q.ru,
+      multi: Boolean(q.multi),
       answered: given.length,
       answers: q.answers.map((o) => {
-        const count = given.filter((a) => a.answer === o.ru).length;
+        // for a multi question: clients who ticked it, so the shares can pass 100%
+        const count = given.filter((a) => a.answers.includes(o.ru)).length;
         return { text: o.ru, count, pct: percent(count, given.length) ?? 0 };
       }),
     };
@@ -135,7 +142,7 @@ function summarize(survey, list) {
   return {
     total: list.length,
     byCity: cities.map((name, i) => ({ name, count: list.filter((r) => r.city === i).length })),
-    byRole: survey.roles.map((role) => ({ name: role.ru, count: list.filter((r) => r.role === role.id).length })),
+    byRole: survey.roles.map((role) => ({ name: role.ru, count: list.filter((r) => r.roles.includes(role.id)).length })),
     overall,
     again: { pct: percent(positive, o2.length), n: o2.length },
     departments,

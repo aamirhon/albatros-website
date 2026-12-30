@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "node --watch src/index.js",
     "start": "node src/index.js",
-    "test": "node --test test/anketaStats.test.js",
+    "test": "node --test test/anketaStats.test.js test/anketaSite.test.js",
     "adduser": "node scripts/adduser.js",
     "users": "node scripts/users.js"
   },
