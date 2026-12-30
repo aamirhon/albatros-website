@@ -147,6 +147,11 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
   }, [state, restored]);
+  // After the thank-you screen has replaced the form (not before: the long page
+  // is still there then). Instant, as html has scroll-behavior: smooth.
+  useEffect(() => {
+    if (state.sent) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [state.sent]);
 
   const { city, role, answers } = state;
   const sections = role ? sectionsFor(role, answers.orders) : [];
@@ -156,7 +161,7 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
     id === "city" ? city !== undefined : id === "role" ? role !== undefined : answers[id] !== undefined;
   const done = required.filter(answered).length;
   const stillMissing = asked.filter((id) => required.includes(id) && !answered(id));
-  const progress = state.sent ? 100 : role ? (done / required.length) * 100 : 0;
+  const progress = role ? (done / required.length) * 100 : 0;
 
   const pickCity = (i: number) => setState((s) => ({ ...s, city: i }));
   const pickRole = (i: number) => {
@@ -196,7 +201,6 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
       const body = await res.json().catch(() => null);
       if (!res.ok || !body?.ok) throw new Error("not saved");
       setState({ ...EMPTY, sent: true });
-      window.scrollTo({ top: 0 });
       try {
         window.gtag?.("event", "anketa_submit", {
           role: findRole(role)?.ru,
@@ -211,6 +215,17 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
       clearTimeout(timer);
       setSending(false);
     }
+  }
+
+  if (state.sent) {
+    // Exactly one screen high (viewport units are not compensated for the html
+    // zoom), so the text is centred on the screen and the footer is below it.
+    return (
+      <div className="flex min-h-[calc(100dvh/0.9)] flex-col items-center justify-center px-4 text-center">
+        <h2 className="font-display text-[29px] font-extrabold text-text-primary">{ui.thanks}</h2>
+        <p className="mt-2 text-[18px] text-text-secondary">{ui.got}</p>
+      </div>
+    );
   }
 
   const [before, after] = ui.h1.split(text.brand);
@@ -230,117 +245,110 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
         </h1>
         <p className="max-w-[34em] text-[18px] leading-normal text-text-secondary">{ui.intro}</p>
         <p aria-live="polite" className="mt-5 min-h-[20px] font-display text-[13.5px] font-bold uppercase tracking-wide text-brand-blue">
-          {!state.sent && role ? text.count(done, required.length) : ""}
+          {role ? text.count(done, required.length) : ""}
         </p>
 
-        {state.sent ? (
-          <div className="py-16 text-center">
-            <h2 className="font-display text-[29px] font-extrabold text-text-primary">{ui.thanks}</h2>
-            <p className="mt-2 text-[18px] text-text-secondary">{ui.got}</p>
-          </div>
-        ) : (
-          <form
-            noValidate
-            className="mt-2 flex flex-col gap-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-              submit();
-            }}
-          >
-            <Question
-              id="city"
-              title={ui.cityQ}
-              options={anketa.cities.map((c) => c[lang])}
-              value={city}
-              onPick={pickCity}
-              missing={stillMissing.includes("city")}
-              columns={2}
-            />
-            <Question
-              id="role"
-              title={ui.roleQ}
-              options={anketa.roles.map((r) => r[lang])}
-              value={role === undefined ? undefined : anketa.roles.findIndex((r) => r.id === role)}
-              onPick={pickRole}
-              missing={stillMissing.includes("role")}
-            />
+        <form
+          noValidate
+          className="mt-2 flex flex-col gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          <Question
+            id="city"
+            title={ui.cityQ}
+            options={anketa.cities.map((c) => c[lang])}
+            value={city}
+            onPick={pickCity}
+            missing={stillMissing.includes("city")}
+            columns={2}
+          />
+          <Question
+            id="role"
+            title={ui.roleQ}
+            options={anketa.roles.map((r) => r[lang])}
+            value={role === undefined ? undefined : anketa.roles.findIndex((r) => r.id === role)}
+            onPick={pickRole}
+            missing={stillMissing.includes("role")}
+          />
 
-            {sections.map((section) => (
-              <div key={section.key} className="contents">
-                <h2 className={heading}>
-                  {section.key === "role" ? findRole(role)![lang] : section.key === "orders" ? ui.orderSec : ui.common}
-                </h2>
-                {section.questions.map((q) => (
-                  <Question
-                    key={q.id}
-                    id={q.id}
-                    title={q[lang]}
-                    options={q.answers.map((a) => a[lang])}
-                    value={answers[q.id]}
-                    onPick={(i) => pick(q.id, i)}
-                    missing={stillMissing.includes(q.id)}
-                  />
-                ))}
+          {sections.map((section) => (
+            <div key={section.key} className="contents">
+              <h2 className={heading}>
+                {section.key === "role" ? findRole(role)![lang] : section.key === "orders" ? ui.orderSec : ui.common}
+              </h2>
+              {section.questions.map((q) => (
+                <Question
+                  key={q.id}
+                  id={q.id}
+                  title={q[lang]}
+                  options={q.answers.map((a) => a[lang])}
+                  value={answers[q.id]}
+                  onPick={(i) => pick(q.id, i)}
+                  missing={stillMissing.includes(q.id)}
+                />
+              ))}
+            </div>
+          ))}
+
+          {role && (
+            <>
+              <h2 className={heading}>{ui.opt}</h2>
+              <div className={cn(card, "border-bg-border")}>
+                <label htmlFor="improve" className="mb-2.5 block text-[18px] font-semibold leading-snug text-text-primary">
+                  {ui.improve} <small className="text-[15px] font-normal text-text-muted">{ui.optSmall}</small>
+                </label>
+                <textarea
+                  id="improve"
+                  rows={3}
+                  maxLength={1000}
+                  value={state.improve}
+                  onChange={(e) => setState((s) => ({ ...s, improve: e.target.value }))}
+                  className={field}
+                />
               </div>
-            ))}
+              <div className={cn(card, "border-bg-border")}>
+                <label htmlFor="contact" className="mb-2.5 block text-[18px] font-semibold leading-snug text-text-primary">
+                  {ui.contact} <small className="text-[15px] font-normal text-text-muted">{ui.optSmall}</small>
+                </label>
+                <input
+                  id="contact"
+                  maxLength={300}
+                  autoComplete="off"
+                  value={state.contact}
+                  onChange={(e) => setState((s) => ({ ...s, contact: e.target.value }))}
+                  className={cn(field, "min-h-[52px]")}
+                />
+              </div>
 
-            {role && (
-              <>
-                <h2 className={heading}>{ui.opt}</h2>
-                <div className={cn(card, "border-bg-border")}>
-                  <label htmlFor="improve" className="mb-2.5 block text-[18px] font-semibold leading-snug text-text-primary">
-                    {ui.improve} <small className="text-[15px] font-normal text-text-muted">{ui.optSmall}</small>
-                  </label>
-                  <textarea
-                    id="improve"
-                    rows={3}
-                    maxLength={1000}
-                    value={state.improve}
-                    onChange={(e) => setState((s) => ({ ...s, improve: e.target.value }))}
-                    className={field}
-                  />
-                </div>
-                <div className={cn(card, "border-bg-border")}>
-                  <label htmlFor="contact" className="mb-2.5 block text-[18px] font-semibold leading-snug text-text-primary">
-                    {ui.contact} <small className="text-[15px] font-normal text-text-muted">{ui.optSmall}</small>
-                  </label>
-                  <input
-                    id="contact"
-                    maxLength={300}
-                    autoComplete="off"
-                    value={state.contact}
-                    onChange={(e) => setState((s) => ({ ...s, contact: e.target.value }))}
-                    className={cn(field, "min-h-[52px]")}
-                  />
-                </div>
+              <div aria-hidden="true" className="absolute left-[-9999px] top-0">
+                <label htmlFor="website">Website</label>
+                <input
+                  id="website"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
 
-                <div aria-hidden="true" className="absolute left-[-9999px] top-0">
-                  <label htmlFor="website">Website</label>
-                  <input
-                    id="website"
-                    name="website"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                  />
-                </div>
-
-                <p role="alert" className="min-h-[22px] text-[15.5px] font-semibold text-brand-red">
-                  {stillMissing.length ? text.missing(stillMissing.length) : failed ? text.failed : ""}
-                </p>
-                <button
-                  type="submit"
-                  disabled={sending}
-                  className="min-h-[60px] rounded-xl bg-gradient-to-br from-[#B5141B] to-[#ED1C24] text-[18px] font-semibold text-white transition-opacity disabled:opacity-60"
-                >
-                  {sending ? text.sending : ui.send}
-                </button>
-                <p className="text-center text-[14.5px] text-text-muted">{ui.legal}</p>
-              </>
-            )}
-          </form>
-        )}
+              <p role="alert" className="min-h-[22px] text-[15.5px] font-semibold text-brand-red">
+                {stillMissing.length ? text.missing(stillMissing.length) : failed ? text.failed : ""}
+              </p>
+              <button
+                type="submit"
+                disabled={sending}
+                className="min-h-[60px] rounded-xl bg-gradient-to-br from-[#B5141B] to-[#ED1C24] text-[18px] font-semibold text-white transition-opacity disabled:opacity-60"
+              >
+                {sending ? text.sending : ui.send}
+              </button>
+              <p className="text-center text-[14.5px] text-text-muted">{ui.legal}</p>
+            </>
+          )}
+        </form>
       </div>
     </div>
   );
