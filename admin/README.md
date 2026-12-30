@@ -302,14 +302,14 @@ cp -a ~/domains/albatros.uz/albatros-data ~/anketa-backup-$(date +%F)
 
 ### Обновление панели на сервере
 
-Сайт деплоится сам после push, **панель — нет**. После push изменений в
-`admin/` или в `src/data/anketa.json`:
+Hostinger сам пересобирает панель после push в `deploy-website`, как и сайт.
+Ручные `git pull` и сборка не нужны. Собранная копия панели лежит в
+`~/domains/admin.albatros.uz/hbuilds/current/nodejs`.
+
+Если панель не подхватила изменения, перезапустите её:
 
 ```bash
-cd ~/albatros-repo && git pull
-cd ~/albatros-repo/admin/server && npm install
-cd ~/albatros-repo/admin/client && npm run build
-# затем перезапустить процесс панели
+touch ~/domains/admin.albatros.uz/hbuilds/current/nodejs/tmp/restart.txt
 ```
 
 ## Важно
