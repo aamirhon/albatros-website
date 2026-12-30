@@ -21,8 +21,10 @@ const STATUS_RU = {
 const loadSurvey = () => JSON.parse(fs.readFileSync(path.join(SITE_ROOT, "src", "data", "anketa.json"), "utf8"));
 
 const mean = (list) => (list.length ? list.reduce((a, b) => a + b, 0) / list.length : null);
-const round = (v) => (v === null ? null : Math.round(v));
-const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : null);
+// Rounding happens only for display. The nudge keeps an exact x,5 from being
+// rounded down when floating point makes it 74,49999999999999.
+const round = (v) => (v === null ? null : Math.round(v + 1e-9));
+const percent = (part, whole) => (whole ? round((part * 100) / whole) : null);
 
 function statusFor(score, n) {
   if (!n) return null;

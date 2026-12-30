@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 const MAX_BODY = 20_000;
 const WINDOW_MS = 10 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
+const MAX_PER_WINDOW = 20; // a whole clinic may share one IP
 const hits = new Map<string, number[]>();
 
 function overLimit(ip: string): boolean {

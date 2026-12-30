@@ -7,7 +7,7 @@ import { createContext, useCallback, useContext, useState } from "react";
 // Site-wide particle field (v2), mounted once in the [locale] layout.
 // Client-only: it draws on canvas from mount and must never run during SSR.
 // The fixed z-0 canvas sits behind all routes; content stacks above via z-1
-// on main. No props: every default in the component is already tuned.
+// on main. The component's defaults are tuned; only the survey asks for fewer dots.
 const ParticleBackground3 = dynamic(() => import("@/components/ui/ParticleBackground3"), { ssr: false });
 
 type RevealState = { on: boolean; fast: boolean; started: boolean };
@@ -29,6 +29,10 @@ export function useFieldReveal(): RevealState {
 // inner route and gets the field at rest with no mark assembly.
 const HOME_PATH = /^\/(uz|en)?\/?$/;
 
+// The survey is a form read on a phone: about a third of the dots there.
+const SURVEY_PATH = /^(\/(ru|uz|en))?\/anketa\/?$/;
+const SURVEY_DENSITY = 0.45;
+
 export function ParticleFieldProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   // Frozen at mount: the intro decision belongs to the page LOAD. The field
@@ -49,7 +53,7 @@ export function ParticleFieldProvider({ children }: { children: React.ReactNode 
       {/* linkIntensity lowered from the 0.55 default so the (now shorter-reach)
           links read as faint connective texture, not a mesh. Radius is reduced
           inside the component; this only dims the remaining lines. */}
-      <ParticleBackground3 onRevealReady={onReady} onChoreographyStart={onStart} linkIntensity={0.35} intro={introEnabled} navKey={pathname} />
+      <ParticleBackground3 onRevealReady={onReady} onChoreographyStart={onStart} linkIntensity={0.35} intro={introEnabled} navKey={pathname} density={SURVEY_PATH.test(pathname) ? SURVEY_DENSITY : undefined} />
       {children}
     </FieldRevealContext.Provider>
   );

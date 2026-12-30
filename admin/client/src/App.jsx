@@ -46,36 +46,37 @@ function Shell({ children }) {
   return (
     <div className="min-h-screen">
       <header className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
-          <div className="flex items-center gap-6">
+        <div className="mx-auto max-w-6xl px-6 py-3">
+          <div className="flex items-center justify-between gap-6">
             <Link to="/" className="text-lg font-extrabold text-ink">
               Albatros <span className="font-medium text-soft">/ Панель управления</span>
             </Link>
-            <nav className="flex flex-wrap gap-1">
-              {NAV.map((n) => (
-                <NavLink
-                  key={n.to}
-                  to={n.to}
-                  end={n.end}
-                  className={({ isActive }) =>
-                    "rounded-lg px-3 py-1.5 text-sm font-medium " +
-                    (isActive ? "bg-panel text-clinical" : "text-soft hover:text-ink")
-                  }
-                >
-                  {n.label}
-                </NavLink>
-              ))}
-            </nav>
+            <div className="flex items-center gap-4 text-sm">
+              <PublishBar />
+              <span className="text-soft">
+                {user.name} ({user.email})
+              </span>
+              <button className="btn-ghost" onClick={logout}>
+                Выйти
+              </button>
+            </div>
           </div>
-          <div className="flex items-center gap-4 text-sm">
-            <PublishBar />
-            <span className="text-soft">
-              {user.name} ({user.email})
-            </span>
-            <button className="btn-ghost" onClick={logout}>
-              Выйти
-            </button>
-          </div>
+          {/* Its own row: next to the title and the account there is no room for all items. */}
+          <nav className="-mx-3 mt-2 flex flex-wrap gap-1">
+            {NAV.map((n) => (
+              <NavLink
+                key={n.to}
+                to={n.to}
+                end={n.end}
+                className={({ isActive }) =>
+                  "rounded-lg px-3 py-1.5 text-sm font-medium " +
+                  (isActive ? "bg-panel text-clinical" : "text-soft hover:text-ink")
+                }
+              >
+                {n.label}
+              </NavLink>
+            ))}
+          </nav>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-6 py-8">{children}</main>

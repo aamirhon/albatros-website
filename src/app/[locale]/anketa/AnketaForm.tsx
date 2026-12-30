@@ -235,9 +235,6 @@ export function AnketaForm({ lang }: { lang: AnketaLang }) {
 
         {state.sent ? (
           <div className="py-16 text-center">
-            <div className="mx-auto mb-5 grid h-[72px] w-[72px] place-items-center rounded-full bg-[#FDECEC]">
-              <Check className="h-8 w-8 text-brand-red" strokeWidth={2.5} />
-            </div>
             <h2 className="font-display text-[29px] font-extrabold text-text-primary">{ui.thanks}</h2>
             <p className="mt-2 text-[18px] text-text-secondary">{ui.got}</p>
           </div>

@@ -36,6 +36,7 @@ interface Dot {
   r: number; pulse: number;
   strand: number; hfx: number;
   colF: number[]; colH: number[]; colM: number[];
+  vis: number; // 0..1, fades dots out on pages with a lower density
 }
 
 const NAVY = [12, 27, 58], BLUE = [46, 84, 156], BLUEL = [92, 127, 180],
@@ -54,6 +55,10 @@ const mix = (a: number[], b: number[], m: number) =>
 const ei = (x: number) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 const rgba = (c: number[], a: number) =>
   `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a.toFixed(3)})`;
+// Picks `shown` of `total` dots, spread evenly through the list (and so over the
+// screen); every dot when shown >= total.
+const isShown = (i: number, shown: number, total: number) =>
+  shown >= total || Math.floor(((i + 1) * shown) / total) > Math.floor((i * shown) / total);
 
 export default function ParticleBackground({
   density = 1.35,
@@ -73,6 +78,10 @@ export default function ParticleBackground({
   // may start a navigation and cleared when the new route commits (see the
   // navKey effect). A ref so both the rAF loop and that effect can touch it.
   const navPauseUntilRef = useRef(0);
+  // Read by the rAF loop, so a route can change the dot count without
+  // restarting the field (density is deliberately not an effect dependency).
+  const densityRef = useRef(density);
+  densityRef.current = density;
   const revealRef = useRef(onRevealReady);
   revealRef.current = onRevealReady;
   const startRef = useRef(onChoreographyStart);
@@ -122,11 +131,19 @@ export default function ParticleBackground({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const build = () => {
+    // Dots to show for a density multiplier at the current screen and quality.
+    const countFor = (d: number) => {
       // Scale the dot count with screen area below the desktop breakpoint so a phone
       // is not several times denser per pixel than a laptop. >=1024px is unchanged.
       const areaScale = W >= 1024 ? 1 : Math.min(1, Math.max(0.4, (W * H) / (1440 * 900)));
-      const n = Math.max(40, Math.round(320 * density * quality * areaScale));
+      return Math.max(40, Math.round(320 * d * quality * areaScale));
+    };
+
+    const build = () => {
+      // Build enough dots for the site-wide density even on a lighter page, so
+      // the extra ones can fade back in when the visitor leaves it.
+      const n = countFor(Math.max(1.35, densityRef.current));
+      const shown = countFor(densityRef.current);
       const cols = Math.ceil(n / 2);
       const idle = ph >= TOTAL;
       ps = [];
@@ -151,6 +168,7 @@ export default function ParticleBackground({
           r: 1.7 + Math.random() * 1.5, pulse: Math.random() * 6.3,
           strand, hfx: cols > 1 ? (i >> 1) / (cols - 1) : 0,
           colF, colH: strand ? RED : BLUE, colM: colF,
+          vis: isShown(i, shown, n) ? 1 : 0,
         };
         if (markPts) {
           const mp = markPts;
@@ -251,10 +269,15 @@ export default function ParticleBackground({
       const parY = mouse.y > -999 ? (mouse.y - H / 2) / (H / 2) : 0;
       const fieldLike = phase === 0 || phase >= 5;
 
-      type DrawDot = { ox: number; oy: number; col: number[]; alpha: number; rad: number; z: number; boost: number };
+      type DrawDot = { ox: number; oy: number; col: number[]; alpha: number; rad: number; z: number; boost: number; vis: number };
       const draw: DrawDot[] = [];
 
-      for (const p of ps) {
+      const shown = countFor(densityRef.current);
+      for (let i = 0; i < ps.length; i++) {
+        const p = ps[i];
+        // Ease towards shown/hidden over ~0.4s; stays exactly 1 where nothing changes.
+        const target = isShown(i, shown, ps.length) ? 1 : 0;
+        p.vis += Math.max(-rawDt * 2.5, Math.min(rawDt * 2.5, target - p.vis));
         p.pulse += dt * 1.2;
         let alpha: number, col: number[], rad: number, z = 0;
         if (phase === 0) {
@@ -312,7 +335,8 @@ export default function ParticleBackground({
         }
         alpha = Math.min(1, alpha + boost * 0.4);
         rad = rad * dotSize * (1 + boost * 0.8);
-        draw.push({ ox, oy, col, alpha, rad, z, boost });
+        if (p.vis <= 0) continue;
+        draw.push({ ox, oy, col, alpha: alpha * p.vis, rad, z, boost, vis: p.vis });
 
         if (p.sat && phase >= 3 && phase <= 5) {
           for (const st of p.sat) {
@@ -329,7 +353,7 @@ export default function ParticleBackground({
               if (sf <= 0.02) continue;
               sx2 = st.x; sy2 = st.y; sc = st.col; sa = 0.85 * sf;
             }
-            draw.push({ ox: sx2, oy: sy2, col: sc, alpha: sa, rad: sr * dotSize, z: 0, boost: 0 });
+            draw.push({ ox: sx2, oy: sy2, col: sc, alpha: sa * p.vis, rad: sr * dotSize, z: 0, boost: 0, vis: p.vis });
           }
         }
       }
@@ -359,7 +383,7 @@ export default function ParticleBackground({
                 const dx = a.ox - b.ox, dy = a.oy - b.oy, d2 = dx * dx + dy * dy;
                 if (d2 < 8100) {
                   const d = Math.sqrt(d2);
-                  ctx.strokeStyle = rgba(BLUE, (1 - d / 90) * 0.3 * linkIntensity * la * Math.min(a.alpha + 0.3, 1));
+                  ctx.strokeStyle = rgba(BLUE, (1 - d / 90) * 0.3 * linkIntensity * la * Math.min(a.alpha + 0.3, 1) * Math.min(a.vis, b.vis));
                   ctx.beginPath(); ctx.moveTo(a.ox, a.oy); ctx.lineTo(b.ox, b.oy); ctx.stroke();
                 }
               }
@@ -473,7 +497,7 @@ export default function ParticleBackground({
       window.removeEventListener("resize", onResize);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [density, dotSize, redMix, speed, linkIntensity, glow, markSrc, intro]);
+  }, [dotSize, redMix, speed, linkIntensity, glow, markSrc, intro]);
 
   return (
     <>
