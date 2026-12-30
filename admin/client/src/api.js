@@ -83,6 +83,17 @@ export const api = {
   publish: () => request("/publish", { method: "POST" }),
 };
 
+// Customer survey results (read-only, plus hiding test answers).
+const query = (filters) => {
+  const q = new URLSearchParams(Object.entries(filters).filter(([, v]) => v !== "")).toString();
+  return q ? `?${q}` : "";
+};
+export const anketaApi = {
+  summary: (filters) => request(`/anketa/summary${query(filters)}`),
+  responses: (filters) => request(`/anketa/responses${query(filters)}`),
+  remove: (id) => request(`/anketa/responses/${encodeURIComponent(id)}`, { method: "DELETE" }),
+};
+
 // Generic resource API for the Phase 2 content types (partners, clients,
 // certificates, events). Mirrors the server's contentRouter contract.
 function resource(name) {

@@ -33,6 +33,7 @@ const auditRoutes = require("./routes/audit.routes");
 const translateRoutes = require("./routes/translate.routes");
 const publishRoutes = require("./routes/publish.routes");
 const securityRoutes = require("./routes/security.routes");
+const anketaRoutes = require("./routes/anketa.routes");
 const { checkGitIdentity } = require("./git");
 const { startUsersMonitor } = require("./usersMonitor");
 
@@ -109,6 +110,7 @@ app.use("/api/audit", auditRoutes);
 app.use("/api/translate-draft", translateRoutes);
 app.use("/api/publish", publishRoutes);
 app.use("/api/security", securityRoutes);
+app.use("/api/anketa", anketaRoutes);
 
 // JSON 404 for unmatched /api/* routes must come before the static/SPA
 // fallback below, so unknown API calls never resolve to index.html.

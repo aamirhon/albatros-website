@@ -14,6 +14,7 @@ import EventsList from "./pages/EventsList.jsx";
 import EventEdit from "./pages/EventEdit.jsx";
 import AuditLog from "./pages/AuditLog.jsx";
 import SecurityPage from "./pages/SecurityPage.jsx";
+import AnketaPage from "./pages/AnketaPage.jsx";
 import PublishBar from "./components/PublishBar.jsx";
 
 function RequireAuth({ children }) {
@@ -35,6 +36,7 @@ const NAV = [
   { to: "/certificates", label: "Сертификаты" },
   { to: "/events", label: "Мероприятия" },
   { to: "/pricelist", label: "Прайс-лист" },
+  { to: "/anketa", label: "Анкета" },
   { to: "/audit", label: "История" },
   { to: "/security", label: "Безопасность" },
 ];
@@ -109,6 +111,7 @@ export default function App() {
       <Route path="/events" element={guard(<EventsList />)} />
       <Route path="/events/new" element={guard(<EventEdit mode="new" />)} />
       <Route path="/events/:id" element={guard(<EventEdit mode="edit" />)} />
+      <Route path="/anketa" element={guard(<AnketaPage />)} />
       <Route path="/audit" element={guard(<AuditLog />)} />
       <Route path="/security" element={guard(<SecurityPage />)} />
       <Route path="*" element={<Navigate to="/" replace />} />
