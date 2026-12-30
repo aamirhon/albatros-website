@@ -112,6 +112,7 @@ export default function AnketaPage() {
   const [open, setOpen] = useState("");
   const [busy, setBusy] = useState("");
   const [reload, setReload] = useState(0);
+  const [updatedAt, setUpdatedAt] = useState(""); // HH:MM of the last successful load
 
   useEffect(() => {
     let current = true; // a slower answer for old filters must not overwrite a newer one
@@ -120,6 +121,7 @@ export default function AnketaPage() {
         if (!current) return;
         setData(summary);
         setItems(responses.items);
+        setUpdatedAt(new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }));
         setError("");
       })
       .catch((e) => current && setError(e.message));
@@ -170,9 +172,15 @@ export default function AnketaPage() {
         <button type="button" className="btn-ghost" onClick={() => setFilters(EMPTY_FILTERS)}>
           Сбросить
         </button>
+        <button type="button" className="btn-ghost" onClick={() => setReload((n) => n + 1)}>
+          Обновить
+        </button>
+        {updatedAt && <span className="pb-2.5 text-xs text-soft">Обновлено в {updatedAt}</span>}
         <a className="btn-primary ml-auto" href={anketaApi.reportUrl(filters)} download>
           Скачать PDF
         </a>
+        {/* Always takes its line, so the card does not jump when a date is picked. */}
+        <p className="-mt-2 w-full text-xs text-soft">{filters.from || filters.to ? "\u00a0" : "За всё время"}</p>
       </div>
 
       {error && <div className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</div>}

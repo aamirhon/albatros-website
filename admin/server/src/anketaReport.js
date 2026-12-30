@@ -28,7 +28,7 @@ function period(from, to) {
   if (from && to) return `${ruDay(from)} — ${ruDay(to)}`;
   if (from) return `с ${ruDay(from)}`;
   if (to) return `по ${ruDay(to)}`;
-  return "всё время";
+  return "за всё время";
 }
 
 function createReport({ summary, from, to, cityName }) {
